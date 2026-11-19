@@ -43,10 +43,7 @@ abstract final class AppTheme {
         labelLarge: AppType.cta,
         labelMedium: AppType.sectionLabel,
         labelSmall: AppType.badge,
-      ).apply(
-        bodyColor: AppColors.ink3,
-        displayColor: AppColors.ink1,
-      ),
+      ).apply(bodyColor: AppColors.ink3, displayColor: AppColors.ink1),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.page,
         surfaceTintColor: Colors.transparent,

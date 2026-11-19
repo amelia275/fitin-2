@@ -98,6 +98,69 @@ class ClosetItem {
   /// `true` bila CPW masih sama dengan harga penuh (belum pernah dipakai).
   bool get startsAtFullPrice => wearsCount == 0;
 
+  /// `true` bila foto berasal dari file di perangkat (hasil kamera),
+  /// bukan aset bawaan aplikasi.
+  bool get photoIsFile => !asset.startsWith('assets/');
+
+  /// Bentuk yang disimpan di penyimpanan lokal (dan nanti dikirim ke API).
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'category': category.name,
+    'colorName': colorName,
+    'colorHex': colorHex,
+    'asset': asset,
+    'status': status.name,
+    'price': price,
+    'addedAt': addedAt.toIso8601String(),
+    'wearsCount': wearsCount,
+    'wearsSinceWash': wearsSinceWash,
+    'lastWorn': lastWorn?.toIso8601String(),
+    'tint': tint,
+  };
+
+  /// Toleran terhadap data lama: field yang hilang memakai nilai aman
+  /// supaya satu baris rusak tidak membuat seluruh closet gagal dimuat.
+  factory ClosetItem.fromJson(Map<String, Object?> json) {
+    return ClosetItem(
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      category: _enumByName(
+        ClosetCategory.values,
+        json['category'],
+        ClosetCategory.tops,
+      ),
+      colorName: json['colorName'] as String? ?? '',
+      colorHex: (json['colorHex'] as num?)?.toInt() ?? 0xFFEFE6DA,
+      asset: json['asset'] as String? ?? '',
+      status: _enumByName(ItemStatus.values, json['status'], ItemStatus.ready),
+      price: (json['price'] as num?)?.toInt(),
+      addedAt:
+          _dateOrNull(json['addedAt']) ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      wearsCount: (json['wearsCount'] as num?)?.toInt() ?? 0,
+      wearsSinceWash: (json['wearsSinceWash'] as num?)?.toInt() ?? 0,
+      lastWorn: _dateOrNull(json['lastWorn']),
+      tint: (json['tint'] as num?)?.toInt(),
+    );
+  }
+
+  static T _enumByName<T extends Enum>(
+    List<T> values,
+    Object? raw,
+    T fallback,
+  ) {
+    for (final value in values) {
+      if (value.name == raw) return value;
+    }
+    return fallback;
+  }
+
+  static DateTime? _dateOrNull(Object? raw) {
+    if (raw is! String || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
   ClosetItem copyWith({
     String? id,
     String? name,

@@ -54,9 +54,9 @@ class _HeroCarouselState extends State<HeroCarousel> {
       200.0,
       1200.0,
     );
-    final fraction = ((viewport - HeroCarousel._rightInset + HeroCarousel._gap) /
-            viewport)
-        .clamp(0.6, 1.0);
+    final fraction =
+        ((viewport - HeroCarousel._rightInset + HeroCarousel._gap) / viewport)
+            .clamp(0.6, 1.0);
     _controller = PageController(viewportFraction: fraction);
     _startTimer();
   }
@@ -223,11 +223,7 @@ class _HeroCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    _PageDots(
-                      count: total,
-                      pageIndex: index,
-                      onTap: onDotTap,
-                    ),
+                    _PageDots(count: total, pageIndex: index, onTap: onDotTap),
                   ],
                 ),
               ),

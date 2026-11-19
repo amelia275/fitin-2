@@ -1,5 +1,7 @@
 import 'package:fitin_app/app/app.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
+import 'package:fitin_app/features/closet/data/closet_repository.dart';
+import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/closet/data/closet_store.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
@@ -7,10 +9,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _EmptyCloset extends ClosetNotifier {
   @override
-  List<ClosetItem> build() => const [];
+  Future<List<ClosetItem>> build() async => const [];
+}
+
+/// Container dengan penyimpanan di memori, sudah selesai memuat data.
+Future<ProviderContainer> _container({ClosetRepository? repository}) async {
+  final container = ProviderContainer(
+    overrides: [
+      closetRepositoryProvider.overrideWithValue(
+        repository ?? MemoryClosetRepository(),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  await container.read(closetProvider.future);
+  return container;
 }
 
 Future<void> _usePhone(WidgetTester tester) async {
@@ -19,11 +36,18 @@ Future<void> _usePhone(WidgetTester tester) async {
   addTearDown(tester.view.reset);
 }
 
-Future<void> pumpCloset(WidgetTester tester, {List<Override> overrides = const []}) async {
+Future<void> pumpCloset(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
   await _usePhone(tester);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [heroAutoAdvanceProvider.overrideWithValue(false), ...overrides],
+      overrides: [
+        heroAutoAdvanceProvider.overrideWithValue(false),
+        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        ...overrides,
+      ],
       child: const FitInApp(initialLocation: '/closet'),
     ),
   );
@@ -32,11 +56,10 @@ Future<void> pumpCloset(WidgetTester tester, {List<Override> overrides = const [
 
 void main() {
   group('data closet', () {
-    test('seed menghasilkan 42 item dengan 28/9/5 dan 5 kategori', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test('seed menghasilkan 42 item dengan 28/9/5 dan 5 kategori', () async {
+      final container = await _container();
 
-      final items = container.read(closetProvider);
+      final items = container.read(closetItemsProvider);
       final stats = container.read(closetStatsProvider);
       final counts = container.read(closetByCategoryProvider);
 
@@ -54,14 +77,17 @@ void main() {
       expect(counts[ClosetCategory.outerwear], 7);
     });
 
-    test('status needs wash konsisten dengan ambang kategori', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test('status needs wash konsisten dengan ambang kategori', () async {
+      final container = await _container();
 
-      for (final item in container.read(closetProvider)) {
+      for (final item in container.read(closetItemsProvider)) {
         final threshold = item.category.washThreshold;
         if (item.needsWash) {
-          expect(threshold, isNotNull, reason: '${item.name} tidak boleh needs wash');
+          expect(
+            threshold,
+            isNotNull,
+            reason: '${item.name} tidak boleh needs wash',
+          );
           expect(item.wearsSinceWash, greaterThanOrEqualTo(threshold!));
         }
         if (item.isReady && threshold != null) {
@@ -70,27 +96,24 @@ void main() {
       }
     });
 
-    test('cost per wear: 312.000 / 12 = 26.000, harga kosong = null', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test('cost per wear: 312.000 / 12 = 26.000, harga kosong = null', () async {
+      final container = await _container();
 
-      final blouse = container.read(closetProvider).firstWhere(
-        (item) => item.id == 'itm-01',
-      );
+      final blouse = container
+          .read(closetItemsProvider)
+          .firstWhere((item) => item.id == 'itm-01');
       expect(blouse.price, 312000);
       expect(blouse.wearsCount, 12);
       expect(blouse.costPerWear, 26000);
 
-      final noPrice = container.read(closetProvider).firstWhere(
-        (item) => item.price == null,
-      );
+      final noPrice = container
+          .read(closetItemsProvider)
+          .firstWhere((item) => item.price == null);
       expect(noPrice.costPerWear, isNull);
     });
 
     test('mark as worn mengubah angka dan Home ikut bergerak', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
+      final container = await _container();
       await container.read(homeContentProvider.future);
 
       final before = container.read(closetStatsProvider);
@@ -112,26 +135,23 @@ void main() {
       expect(homeStats?.needsWash, 10);
     });
 
-    test('tandai dicuci mengembalikan item ke ready', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test('tandai dicuci mengembalikan item ke ready', () async {
+      final container = await _container();
 
       container.read(closetProvider.notifier).markWashed('itm-02');
 
-      final item = container.read(closetProvider).firstWhere(
-        (i) => i.id == 'itm-02',
-      );
+      final item = container
+          .read(closetItemsProvider)
+          .firstWhere((i) => i.id == 'itm-02');
       expect(item.status, ItemStatus.ready);
       expect(item.wearsSinceWash, 0);
       expect(container.read(closetStatsProvider).ready, 29);
     });
 
-    test('tambah & hapus item memengaruhi total', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test('tambah & hapus item memengaruhi total', () async {
+      final container = await _container();
 
       final notifier = container.read(closetProvider.notifier);
-      final now = DateTime(2026, 11, 19);
       notifier.add(
         ClosetItem(
           id: 'test-1',
@@ -142,15 +162,137 @@ void main() {
           asset: 'assets/images/item_ivory_blouse.png',
           status: ItemStatus.ready,
           price: 100000,
-          addedAt: now,
+          addedAt: DateTime(2026, 11, 19),
         ),
       );
 
       expect(container.read(closetStatsProvider).total, 43);
-      expect(container.read(closetProvider).first.id, 'test-1');
+      expect(container.read(closetItemsProvider).first.id, 'test-1');
 
       notifier.remove('test-1');
       expect(container.read(closetStatsProvider).total, 42);
+    });
+  });
+
+  group('penyimpanan lokal', () {
+    test('seed ditulis sekali, lalu item user yang dimuat lagi', () async {
+      final repository = MemoryClosetRepository();
+
+      final first = await _container(repository: repository);
+      expect(first.read(closetItemsProvider), hasLength(42));
+      expect(repository.saveCount, 1, reason: 'seed hanya disimpan sekali');
+
+      first.read(closetProvider.notifier).remove('itm-01');
+      await Future<void>.delayed(Duration.zero);
+
+      // Simulasi app ditutup lalu dibuka lagi.
+      final second = await _container(repository: repository);
+      final items = second.read(closetItemsProvider);
+      expect(items, hasLength(41));
+      expect(items.any((item) => item.id == 'itm-01'), isFalse);
+      expect(second.read(closetStatsProvider).total, 41);
+      expect(repository.saveCount, 2);
+    });
+
+    test('item baru dari kamera bertahan setelah dimuat ulang', () async {
+      final repository = MemoryClosetRepository();
+      final first = await _container(repository: repository);
+
+      final photo = 'C:/photos/lemari/silk-scarf.jpg';
+      first
+          .read(closetProvider.notifier)
+          .add(
+            ClosetItem(
+              id: 'cam-1',
+              name: 'Silk Scarf',
+              category: ClosetCategory.tops,
+              colorName: 'Ivory',
+              colorHex: 0xFFEFE6DA,
+              asset: photo,
+              status: ItemStatus.ready,
+              price: 150000,
+              addedAt: DateTime(2026, 11, 19),
+            ),
+          );
+      await Future<void>.delayed(Duration.zero);
+
+      final second = await _container(repository: repository);
+      final item = second.read(closetItemsProvider).first;
+
+      expect(item.id, 'cam-1');
+      expect(item.name, 'Silk Scarf');
+      expect(item.asset, photo);
+      expect(item.photoIsFile, isTrue);
+      expect(second.read(closetStatsProvider).total, 43);
+    });
+
+    test('closet yang dikosongkan tidak diisi ulang dengan seed', () async {
+      final repository = MemoryClosetRepository(const []);
+
+      final container = await _container(repository: repository);
+
+      expect(container.read(closetItemsProvider), isEmpty);
+      expect(container.read(closetStatsProvider).total, 0);
+      expect(repository.saveCount, 0);
+    });
+
+    test('JSON item bolak-balik mempertahankan status dan tanggal', () async {
+      final container = await _container();
+      final original = container
+          .read(closetItemsProvider)
+          .firstWhere((item) => item.id == 'itm-02');
+
+      final restored = ClosetItem.fromJson(original.toJson());
+
+      expect(restored.id, original.id);
+      expect(restored.category, original.category);
+      expect(restored.status, original.status);
+      expect(restored.price, original.price);
+      expect(restored.wearsSinceWash, original.wearsSinceWash);
+      expect(restored.lastWorn, original.lastWorn);
+      expect(restored.tint, original.tint);
+      expect(restored.addedAt, original.addedAt);
+    });
+
+    group('LocalClosetRepository', () {
+      setUp(() => SharedPreferences.setMockInitialValues({}));
+
+      test('pemasangan baru belum punya data', () async {
+        expect(await LocalClosetRepository().load(), isNull);
+      });
+
+      test('menyimpan lalu memuat kembali dari penyimpanan perangkat', () async {
+        final repository = LocalClosetRepository();
+        await repository.save([
+          ClosetItem(
+            id: 'cam-1',
+            name: 'Silk Scarf',
+            category: ClosetCategory.tops,
+            colorName: 'Ivory',
+            colorHex: 0xFFEFE6DA,
+            asset: 'C:/photos/silk-scarf.jpg',
+            status: ItemStatus.needsWash,
+            price: 150000,
+            addedAt: DateTime(2026, 11, 19),
+            wearsCount: 2,
+            wearsSinceWash: 1,
+            lastWorn: DateTime(2026, 11, 18),
+          ),
+        ]);
+
+        final loaded = await repository.load();
+
+        expect(loaded, hasLength(1));
+        expect(loaded!.single.name, 'Silk Scarf');
+        expect(loaded.single.status, ItemStatus.needsWash);
+        expect(loaded.single.photoIsFile, isTrue);
+        expect(loaded.single.costPerWear, 75000);
+      });
+
+      test('data rusak kembali ke seed, bukan crash', () async {
+        SharedPreferences.setMockInitialValues({'closet.items': '{bukan json'});
+        expect(await LocalClosetRepository().load(), isNull);
+      });
     });
   });
 
@@ -166,8 +308,14 @@ void main() {
       final ready = find.byKey(const ValueKey('closet-pill-ready'));
       final wash = find.byKey(const ValueKey('closet-pill-wash'));
       final laundry = find.byKey(const ValueKey('closet-pill-laundry'));
-      expect(find.descendant(of: ready, matching: find.text('28')), findsOneWidget);
-      expect(find.descendant(of: wash, matching: find.text('9')), findsOneWidget);
+      expect(
+        find.descendant(of: ready, matching: find.text('28')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: wash, matching: find.text('9')),
+        findsOneWidget,
+      );
       expect(
         find.descendant(of: laundry, matching: find.text('5')),
         findsOneWidget,
@@ -203,7 +351,9 @@ void main() {
       expect(find.text('Ivory Silk Blouse'), findsOneWidget);
     });
 
-    testWidgets('mark as worn lewat sheet mengubah Closet & Home', (tester) async {
+    testWidgets('mark as worn lewat sheet mengubah Closet & Home', (
+      tester,
+    ) async {
       await pumpCloset(tester);
 
       await tester.tap(find.text('Ivory Silk Blouse'));
@@ -215,8 +365,14 @@ void main() {
 
       final ready = find.byKey(const ValueKey('closet-pill-ready'));
       final wash = find.byKey(const ValueKey('closet-pill-wash'));
-      expect(find.descendant(of: ready, matching: find.text('27')), findsOneWidget);
-      expect(find.descendant(of: wash, matching: find.text('10')), findsOneWidget);
+      expect(
+        find.descendant(of: ready, matching: find.text('27')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: wash, matching: find.text('10')),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();

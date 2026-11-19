@@ -44,10 +44,8 @@ class _FitInAppState extends State<FitInApp> {
       builder: (context, child) {
         // Batasi skala teks agar layout Figma tidak pecah, tanpa mematikan
         // pengaturan aksesibilitas pengguna sepenuhnya.
-        final scale = MediaQuery.textScalerOf(context).clamp(
-          minScaleFactor: 1,
-          maxScaleFactor: 1.2,
-        );
+        final scale = MediaQuery.textScalerOf(context)
+            .clamp(minScaleFactor: 1, maxScaleFactor: 1.2);
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: scale),
           child: child ?? const SizedBox.shrink(),

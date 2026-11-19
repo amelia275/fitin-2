@@ -7,6 +7,69 @@ import 'package:fitin_app/core/widgets/primary_button.dart';
 import 'package:fitin_app/core/widgets/secondary_button.dart';
 import 'package:fitin_app/core/widgets/section_label.dart';
 
+/// Skeleton saat isi closet masih dibaca dari penyimpanan (PRD R-2.5).
+/// Sengaja memakai bentuk yang sama dengan grid asli supaya tidak melompat.
+class ClosetLoadingState extends StatelessWidget {
+  const ClosetLoadingState({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        const _Bar(width: 190, height: 28),
+        const SizedBox(height: 9),
+        const _Bar(width: 232, height: 14),
+        const SizedBox(height: 16),
+        const _Bar(width: double.infinity, height: 44, radius: 12),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            for (final width in [58.0, 44.0, 58.0, 44.0, 40.0]) ...[
+              _Bar(width: width, height: 14),
+              const SizedBox(width: 18),
+            ],
+          ],
+        ),
+        const SizedBox(height: 18),
+        const _Bar(width: double.infinity, height: 80, radius: 13),
+        const SizedBox(height: 18),
+        for (var row = 0; row < 2; row++) ...[
+          if (row > 0) const SizedBox(height: 22),
+          const Row(
+            children: [
+              Expanded(child: _Bar(height: 148, radius: 12)),
+              SizedBox(width: 14),
+              Expanded(child: _Bar(height: 148, radius: 12)),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.height, this.width, this.radius = 6});
+
+  final double? width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.surface3,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
 /// 02b — closet benar-benar kosong (0 item).
 /// Berbeda dari 02a (hasil pencarian/filter kosong); jangan tertukar (R-2.6).
 class ClosetEmptyState extends StatelessWidget {

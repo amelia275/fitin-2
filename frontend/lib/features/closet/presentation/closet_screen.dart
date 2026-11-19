@@ -77,17 +77,30 @@ class _ClosetScreenState extends ConsumerState<ClosetScreen> {
   }
 
   bool _matches(ClosetItem item, String query) {
-    final haystack =
-        '${item.name} ${item.colorName} ${item.category.name}'.toLowerCase();
+    final haystack = '${item.name} ${item.colorName} ${item.category.name}'
+        .toLowerCase();
     return haystack.contains(query);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final items = ref.watch(closetProvider);
+    final loading = ref.watch(closetLoadingProvider);
+    final items = ref.watch(closetItemsProvider);
     final stats = ref.watch(closetStatsProvider);
     final counts = ref.watch(closetByCategoryProvider);
+
+    if (loading) {
+      return SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.screenMargin,
+          ),
+          child: const ClosetLoadingState(),
+        ),
+      );
+    }
 
     final filtered = _filtered(items);
     final isFiltering = _query.isNotEmpty || _category != null;
@@ -120,9 +133,7 @@ class _ClosetScreenState extends ConsumerState<ClosetScreen> {
                   const SizedBox(height: 5),
                   Text(
                     l.closetSubtitle,
-                    style: AppType.support.copyWith(
-                      color: AppColors.support1,
-                    ),
+                    style: AppType.support.copyWith(color: AppColors.support1),
                   ),
                   const SizedBox(height: 13),
                   ClosetSearchField(
@@ -189,17 +200,14 @@ class _ClosetScreenState extends ConsumerState<ClosetScreen> {
                   mainAxisSpacing: 22,
                   mainAxisExtent: _tileExtent,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final item = filtered[index];
-                    return ClosetItemTile(
-                      key: ValueKey('closet-item-${item.id}'),
-                      item: item,
-                      onTap: () => showClosetItemActions(context, ref, item),
-                    );
-                  },
-                  childCount: filtered.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final item = filtered[index];
+                  return ClosetItemTile(
+                    key: ValueKey('closet-item-${item.id}'),
+                    item: item,
+                    onTap: () => showClosetItemActions(context, ref, item),
+                  );
+                }, childCount: filtered.length),
               ),
             )
           else if (isEmpty || hasNoMatch)

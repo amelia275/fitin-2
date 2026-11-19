@@ -21,6 +21,10 @@ final homeContentProvider = FutureProvider<HomeFeed>(
 /// tanpa memuat ulang seluruh feed.
 final homeFeedProvider = Provider<AsyncValue<HomeFeed>>((ref) {
   final content = ref.watch(homeContentProvider);
+
+  // Jangan tampilkan "closet kosong" saat data lokal belum selesai dibaca.
+  if (ref.watch(closetLoadingProvider)) return const AsyncLoading();
+
   final stats = ref.watch(closetStatsProvider);
   final recent = ref.watch(recentClosetItemsProvider);
 

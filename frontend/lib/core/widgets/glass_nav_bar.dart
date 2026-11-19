@@ -6,6 +6,7 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+
 import 'app_icons.dart';
 
 /// Tab bar kaca 5 tab dengan aksi AI Stylist yang terangkat di tengah.
@@ -164,7 +165,8 @@ class _NavTab extends StatelessWidget {
                       ),
                     ),
                   // Aksi tengah digambar terpisah agar bisa menonjol ke atas.
-                  if (!raised) Icon(icon, size: AppSpace.iconSize, color: color),
+                  if (!raised)
+                    Icon(icon, size: AppSpace.iconSize, color: color),
                 ],
               ),
             ),

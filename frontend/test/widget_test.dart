@@ -1,15 +1,21 @@
 import 'package:fitin_app/app/app.dart';
+import 'package:fitin_app/features/closet/data/closet_repository.dart';
+import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
 import 'package:fitin_app/features/home/presentation/widgets/wardrobe_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Auto-advance hero dimatikan supaya `pumpAndSettle` tidak mengejar timer.
+/// Auto-advance hero dimatikan supaya `pumpAndSettle` tidak mengejar timer,
+/// dan penyimpanan memakai memori agar test tidak menyentuh disk.
 Future<void> pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [heroAutoAdvanceProvider.overrideWithValue(false)],
+      overrides: [
+        heroAutoAdvanceProvider.overrideWithValue(false),
+        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+      ],
       child: const FitInApp(),
     ),
   );

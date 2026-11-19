@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/home/domain/home_feed.dart';
 
 /// Tiga item terakhir dipakai, foto 110×92 (Figma) yang melebar proporsional.
@@ -53,11 +54,7 @@ class _RecentTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppSpace.radiusCard),
               child: AspectRatio(
                 aspectRatio: 110 / 92,
-                child: Image.asset(
-                  item.asset,
-                  fit: BoxFit.cover,
-                  cacheWidth: 330,
-                ),
+                child: ItemPhoto(source: item.asset, cacheWidth: 330),
               ),
             ),
             const SizedBox(height: 4),

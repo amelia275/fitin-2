@@ -27,6 +27,9 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Aset gambar | 14 foto produk & hero diekspor dari Figma ke `frontend/assets/images/` (bukan placeholder) | tampilan identik dengan desain sejak part awal |
 | Angka Closet | **selalu dihitung** dari `closetProvider` (bukan konstanta): stat, Home, tab All, dan "recently worn" | permintaan user: jumlah item menyesuaikan kondisi asli aplikasi |
 | Seed Closet | 42 item (12 tops · 10 bottoms · 8 shoes · 5 bags · 7 outerwear) dengan status 28/9/5 dan aturan cuci per kategori | mempertahankan angka Figma/D1, tapi sebagai data yang bisa berubah |
+| Sumber isi Closet | **penyimpanan lokal** (`shared_preferences`, JSON `closet.items` v1). Seed hanya ditulis **sekali** saat perangkat belum punya data | konsep produk: isi lemari masuk lewat kamera; item user tidak boleh hilang saat app ditutup, dan demo tidak boleh muncul lagi setelah user punya data |
+| Foto item | `ItemPhoto` memilih `Image.asset` (demo) atau `Image.file` (hasil kamera) dari satu field path | alur kamera Part 4 tinggal mengisi path file; Home, grid, dan detail otomatis ikut |
+| State memuat | `closetProvider` = `AsyncNotifier`; widget membaca `closetItemsProvider` + `closetLoadingProvider`, Closet menampilkan skeleton | membedakan "sedang memuat" dari "closet kosong" (02b tidak berkedip saat start) |
 | Foto item mock | 4 foto produk Figma dipakai ulang + tint warna sesuai `colorName`; foto asli menyusul di alur kamera | desain hanya menyediakan 4 foto; tint menjaga variasi tanpa aset palsu baru |
 | Filter Closet | state lokal layar (query + kategori) dengan debounce 300 ms | 42 item cukup difilter di klien; tidak perlu state global |
 | Sheet item | aksi worn / washed / laundry / ready / hapus + undo; belum ada desain 05a–05d | R-4.8 mewajibkan "tandai dicuci" agar status bisa kembali Ready |

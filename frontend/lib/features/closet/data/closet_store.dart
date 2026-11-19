@@ -1,48 +1,63 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 
 /// Satu sumber kebenaran untuk isi closet.
 ///
-/// Semua layar membaca daftar ini (langsung atau lewat provider turunan),
-/// jadi angka status, grid, dan "recently worn" di Home selalu sinkron.
-class ClosetNotifier extends Notifier<List<ClosetItem>> {
+/// Saat aplikasi dibuka, isi lemari dibaca dari penyimpanan lokal. Seed 42
+/// item hanya dipakai **sekali** ketika perangkat belum punya data (data
+/// demo); setelah itu yang tampil selalu item milik user. Setiap mutasi
+/// langsung disimpan, jadi item hasil kamera tidak hilang saat app ditutup.
+class ClosetNotifier extends AsyncNotifier<List<ClosetItem>> {
   @override
-  List<ClosetItem> build() => seedCloset();
+  Future<List<ClosetItem>> build() async {
+    final repository = ref.watch(closetRepositoryProvider);
+    final stored = await repository.load();
+    if (stored != null) return stored;
+
+    final seeded = seedCloset();
+    // Ditulis sekali: kalau user menghapus semua item, demo tidak muncul lagi.
+    await _save(seeded);
+    return seeded;
+  }
+
+  List<ClosetItem> get _items => state.value ?? const [];
 
   /// Item baru selalu muncul di posisi teratas (PRD R-3.7).
-  void add(ClosetItem item) {
-    state = [item, ...state];
-  }
+  void add(ClosetItem item) => _commit([item, ..._items]);
 
-  void remove(String id) {
-    state = [
-      for (final item in state)
-        if (item.id != id) item,
-    ];
-  }
+  void remove(String id) => _commit([
+    for (final item in _items)
+      if (item.id != id) item,
+  ]);
 
   /// Mencatat pemakaian: wears +1, `wears_since_wash` +1, lalu status
   /// mengikuti ambang kategori (PRD §8.2). Item di laundry tidak berubah.
   void markWorn(String id, {DateTime? on}) {
     final at = on ?? DateTime.now();
-    state = [
-      for (final item in state)
+    _commit([
+      for (final item in _items)
         if (item.id == id) _afterWear(item, at) else item,
-    ];
+    ]);
   }
 
   /// Kembali ke ready dan reset penghitung cuci (R-4.8).
-  void markWashed(String id) => _setStatus(id, ItemStatus.ready, resetWash: true);
+  void markWashed(String id) =>
+      _setStatus(id, ItemStatus.ready, resetWash: true);
 
   void moveToLaundry(String id) => _setStatus(id, ItemStatus.inLaundry);
 
-  void markReady(String id) => _setStatus(id, ItemStatus.ready, resetWash: true);
+  void markReady(String id) =>
+      _setStatus(id, ItemStatus.ready, resetWash: true);
 
   void _setStatus(String id, ItemStatus status, {bool resetWash = false}) {
-    state = [
-      for (final item in state)
+    _commit([
+      for (final item in _items)
         if (item.id == id)
           item.copyWith(
             status: status,
@@ -50,7 +65,21 @@ class ClosetNotifier extends Notifier<List<ClosetItem>> {
           )
         else
           item,
-    ];
+    ]);
+  }
+
+  void _commit(List<ClosetItem> next) {
+    state = AsyncData(next);
+    unawaited(_save(next));
+  }
+
+  Future<void> _save(List<ClosetItem> items) async {
+    try {
+      await ref.read(closetRepositoryProvider).save(items);
+    } catch (error) {
+      // Penyimpanan gagal tidak boleh membuat UI crash; data tetap di memori.
+      debugPrint('Gagal menyimpan closet: $error');
+    }
   }
 
   ClosetItem _afterWear(ClosetItem item, DateTime at) {

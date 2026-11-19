@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/closet/presentation/closet_labels.dart';
 
@@ -88,12 +89,7 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      item.asset,
-      fit: BoxFit.cover,
-      cacheWidth: 400,
-      excludeFromSemantics: true,
-    );
+    final image = ItemPhoto(source: item.asset, cacheWidth: 400);
     final tint = item.tint;
     if (tint == null) return image;
 

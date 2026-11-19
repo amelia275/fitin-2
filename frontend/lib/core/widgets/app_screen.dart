@@ -23,10 +23,7 @@ class AppScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: SingleChildScrollView(
-        padding: padding,
-        child: child,
-      ),
+      child: SingleChildScrollView(padding: padding, child: child),
     );
   }
 }

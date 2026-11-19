@@ -31,9 +31,8 @@ class HomeScreen extends ConsumerWidget {
       bottom: false,
       child: feed.when(
         loading: () => const _HomeLoading(),
-        error: (error, stackTrace) => _HomeError(
-          onRetry: () => ref.invalidate(homeContentProvider),
-        ),
+        error: (error, stackTrace) =>
+            _HomeError(onRetry: () => ref.invalidate(homeContentProvider)),
         data: (data) {
           if (data.stats.isEmpty) return _HomeEmpty(feed: data);
           return _HomeContent(
