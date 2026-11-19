@@ -23,6 +23,8 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Offline | baca 5 layar + antrean wear log | nilai tinggi, biaya rendah |
 | Uang | integer rupiah, tanpa sen | IDR tidak punya pecahan praktis |
 | Uji | Pest (API) + widget test per layar | AC epic bisa diverifikasi otomatis |
+| Copy UI | mengikuti Figma apa adanya (Inggris) sebagai locale default; terjemahan Indonesia ada di `app_id.arb` | PRD §0: Figma menang untuk tampilan; ganti satu baris `locale` untuk versi ID |
+| Aset gambar | 7 foto Home diekspor dari Figma ke `frontend/assets/images/` (bukan placeholder) | tampilan identik dengan desain sejak part awal |
 
 ## Perubahan yang perlu disinkronkan ke Figma
 

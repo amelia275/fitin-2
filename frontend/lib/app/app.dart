@@ -26,7 +26,9 @@ class _FitInAppState extends State<FitInApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: _router,
-      locale: const Locale('id'),
+      // Copy mengikuti Figma (Inggris). Terjemahan Indonesia sudah tersedia
+      // di app_id.arb — ganti locale ini untuk memakainya.
+      locale: const Locale('en'),
       supportedLocales: FitInApp.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

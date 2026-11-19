@@ -16,7 +16,7 @@ class AppShell extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: SafeArea(
         top: false,
-        minimum: const EdgeInsets.only(bottom: 24),
+        minimum: const EdgeInsets.only(bottom: 8),
         child: GlassNavBar(
           currentIndex: navigationShell.currentIndex,
           onTap: (index) => navigationShell.goBranch(

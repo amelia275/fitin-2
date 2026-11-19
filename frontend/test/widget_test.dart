@@ -1,33 +1,88 @@
 import 'package:fitin_app/app/app.dart';
+import 'package:fitin_app/features/home/application/home_providers.dart';
+import 'package:fitin_app/features/home/presentation/widgets/wardrobe_summary.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Auto-advance hero dimatikan supaya `pumpAndSettle` tidak mengejar timer.
 Future<void> pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: FitInApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [heroAutoAdvanceProvider.overrideWithValue(false)],
+      child: const FitInApp(),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('fondasi tampil: Home + 5 tab navigasi', (tester) async {
+  testWidgets('Home menampilkan sapaan, hero, dan stat 42/28/9/5', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
-    // Judul fondasi Part 1.
-    expect(find.text('Kerangka app siap'), findsOneWidget);
+    expect(find.textContaining('Ayu'), findsWidgets);
+    expect(find.text('Effortless chic'), findsOneWidget);
 
-    // Kelima label tab ada di nav bar.
-    for (final label in ['Home', 'Closet', 'AI Stylist', 'Wishlist', 'Insights']) {
-      expect(find.text(label), findsWidgets, reason: 'tab "$label" harus ada');
+    final summary = find.byType(WardrobeSummary);
+    for (final value in ['42', '28', '9', '5']) {
+      expect(
+        find.descendant(of: summary, matching: find.text(value)),
+        findsOneWidget,
+        reason: 'angka $value harus tampil di stat bar',
+      );
     }
+
+    expect(find.text('Rp 2.447.000'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Ivory Silk Blouse'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Ivory Silk Blouse'), findsOneWidget);
   });
 
-  testWidgets('tap tab Closet berpindah layar', (tester) async {
+  testWidgets('hero bisa digeser ke slide kedua', (tester) async {
     await pumpApp(tester);
+
+    await tester.drag(find.byType(PageView), const Offset(-320, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('One tote, 3 ways'), findsOneWidget);
+  });
+
+  testWidgets('dot ketiga membuka slide AI Stylist', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byKey(const ValueKey('hero-dot-0-2')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Styling 42 pieces'), findsOneWidget);
+  });
+
+  testWidgets('5 tab tampil dan Closet bisa dibuka', (tester) async {
+    await pumpApp(tester);
+
+    for (final label in [
+      'Home',
+      'Closet',
+      'AI Stylist',
+      'Wishlist',
+      'Insights',
+    ]) {
+      expect(find.text(label), findsWidgets, reason: 'tab "$label" harus ada');
+    }
 
     await tester.tap(find.text('Closet').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Closet'), findsWidgets);
-    expect(find.text('Kerangka app siap'), findsNothing);
+    expect(
+      find.text('2-column grid, search, category filters, empty state, item detail.'),
+      findsOneWidget,
+    );
+    expect(find.text('Effortless chic'), findsNothing);
   });
 
   testWidgets('state tab dipertahankan saat kembali ke Home', (tester) async {
@@ -38,6 +93,6 @@ void main() {
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Kerangka app siap'), findsOneWidget);
+    expect(find.text('Effortless chic'), findsOneWidget);
   });
 }

@@ -20,5 +20,84 @@
   "wishlistTitle": "Wishlist",
   "wishlistNext": "Saves dengan verdict, checker, detail, pembelian.",
   "insightsTitle": "Insights",
-  "insightsNext": "Bulan ini, most worn, idle pieces, empty state."
+  "insightsNext": "Bulan ini, most worn, idle pieces, empty state.",
+
+  "homeGreetingMorning": "Selamat pagi, {name}",
+  "@homeGreetingMorning": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "homeGreetingAfternoon": "Selamat siang, {name}",
+  "@homeGreetingAfternoon": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "homeGreetingEvening": "Selamat malam, {name}",
+  "@homeGreetingEvening": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "homeSupportLine": "{weekday} · {weather} · {count} siap dipakai",
+  "@homeSupportLine": {
+    "placeholders": {
+      "weekday": { "type": "String" },
+      "weather": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+
+  "heroDailyEyebrow": "EDISI HARIAN",
+  "heroDailyTitle": "Chic tanpa usaha",
+  "heroDailyCta": "Styling sekarang",
+  "heroWishlistEyebrow": "DARI WISHLIST KAMU",
+  "heroWishlistTitle": "Satu tote, 3 gaya",
+  "heroWishlistCta": "Lihat gayanya",
+  "heroStylistEyebrow": "AI STYLIST",
+  "heroStylistTitle": "Menata {count} item",
+  "@heroStylistTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "heroStylistCta": "Minta satu look",
+
+  "sectionYourWishlist": "Wishlist kamu",
+  "sectionAiStylist": "AI Stylist",
+  "sectionRecentlyWorn": "Baru dipakai",
+  "actionSeeAll": "Lihat semua",
+  "actionAsk": "Tanya",
+
+  "wishlistSaves": "{count, plural, =0{Belum ada simpanan} =1{1 simpanan} other{{count} simpanan}}",
+  "@wishlistSaves": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistVerdicts": "{worthIt} worth it · {unchecked} unchecked · {skip} skip",
+  "@wishlistVerdicts": {
+    "placeholders": {
+      "worthIt": { "type": "int" },
+      "unchecked": { "type": "int" },
+      "skip": { "type": "int" }
+    }
+  },
+
+  "stylistQuestion": "Mau tampil untuk apa?",
+  "stylistContext": "{place} · {time} · {weather}",
+  "@stylistContext": {
+    "placeholders": {
+      "place": { "type": "String" },
+      "time": { "type": "String" },
+      "weather": { "type": "String" }
+    }
+  },
+  "stylistChipClass": "Kelas pagi",
+  "stylistChipInternship": "Magang",
+  "stylistChipDinner": "Makan malam",
+
+  "statsItems": "item",
+  "statsReady": "siap",
+  "statsNeedsWash": "perlu cuci",
+  "statsInLaundry": "di laundry",
+
+  "homeLoading": "Memuat closet kamu…",
+  "homeErrorTitle": "Home gagal dimuat",
+  "homeErrorBody": "Periksa koneksi lalu coba lagi.",
+  "homeRetry": "Coba lagi",
+  "homeEmptyTitle": "Closet kamu masih kosong",
+  "homeEmptyBody": "Tambah satu potong dulu, nanti Home mulai menampilkan statistik dan saran.",
+  "homeEmptyCta": "Tambah item pertama"
 }

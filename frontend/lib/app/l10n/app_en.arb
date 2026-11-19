@@ -20,5 +20,48 @@
   "wishlistTitle": "Wishlist",
   "wishlistNext": "Saves with verdicts, checker, detail, purchase.",
   "insightsTitle": "Insights",
-  "insightsNext": "This month, most worn, idle pieces, empty state."
+  "insightsNext": "This month, most worn, idle pieces, empty state.",
+
+  "homeGreetingMorning": "Good morning, {name}",
+  "homeGreetingAfternoon": "Good afternoon, {name}",
+  "homeGreetingEvening": "Good evening, {name}",
+  "homeSupportLine": "{weekday} · {weather} · {count} ready to wear",
+
+  "heroDailyEyebrow": "THE DAILY EDIT",
+  "heroDailyTitle": "Effortless chic",
+  "heroDailyCta": "Style now",
+  "heroWishlistEyebrow": "FROM YOUR WISHLIST",
+  "heroWishlistTitle": "One tote, 3 ways",
+  "heroWishlistCta": "See the looks",
+  "heroStylistEyebrow": "AI STYLIST",
+  "heroStylistTitle": "Styling {count} pieces",
+  "heroStylistCta": "Ask for a look",
+
+  "sectionYourWishlist": "Your wishlist",
+  "sectionAiStylist": "AI Stylist",
+  "sectionRecentlyWorn": "Recently worn",
+  "actionSeeAll": "See all",
+  "actionAsk": "Ask",
+
+  "wishlistSaves": "{count, plural, =0{No saves} =1{1 save} other{{count} saves}}",
+  "wishlistVerdicts": "{worthIt} worth it · {unchecked} unchecked · {skip} skip",
+
+  "stylistQuestion": "What are we dressing for?",
+  "stylistContext": "{place} · {time} · {weather}",
+  "stylistChipClass": "Morning class",
+  "stylistChipInternship": "Internship",
+  "stylistChipDinner": "Dinner out",
+
+  "statsItems": "items",
+  "statsReady": "ready",
+  "statsNeedsWash": "needs wash",
+  "statsInLaundry": "in laundry",
+
+  "homeLoading": "Loading your closet…",
+  "homeErrorTitle": "Couldn't load your home",
+  "homeErrorBody": "Check your connection and try again.",
+  "homeRetry": "Try again",
+  "homeEmptyTitle": "Your closet is still empty",
+  "homeEmptyBody": "Add one piece first — Home will start showing stats and suggestions.",
+  "homeEmptyCta": "Add your first piece"
 }
