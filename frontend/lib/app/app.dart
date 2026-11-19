@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
+import 'package:fitin_app/app/router.dart';
+import 'package:fitin_app/app/theme/app_theme.dart';
+
+/// Akar aplikasi: tema, lokalisasi (`id` default), dan router 5 tab.
+class FitInApp extends StatefulWidget {
+  const FitInApp({super.key});
+
+  static const supportedLocales = <Locale>[Locale('id'), Locale('en')];
+
+  @override
+  State<FitInApp> createState() => _FitInAppState();
+}
+
+class _FitInAppState extends State<FitInApp> {
+  late final GoRouter _router = createAppRouter();
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'FitIn',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      routerConfig: _router,
+      locale: const Locale('id'),
+      supportedLocales: FitInApp.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) {
+        // Batasi skala teks agar layout Figma tidak pecah, tanpa mematikan
+        // pengaturan aksesibilitas pengguna sepenuhnya.
+        final scale = MediaQuery.textScalerOf(context).clamp(
+          minScaleFactor: 1,
+          maxScaleFactor: 1.2,
+        );
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: scale),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+    );
+  }
+}
