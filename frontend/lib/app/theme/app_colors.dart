@@ -47,6 +47,15 @@ abstract final class AppColors {
   static const destructive = Color(0xFF9E4A36);
   static const ready = Color(0xFF6F8A6A);
 
+  // Status pill closet (Figma 02): teks di atas pill berwarna
+  static const onAccent = Color(0xFFFFF9F2);
+  static const washInk = Color(0xFF4F3322);
+  static const laundryInk = Color(0xFF79563F);
+
+  // Permukaan & garis khusus Closet
+  static const fieldFill = Color(0xFFF8F4EF);
+  static const hairline = Color(0xFFEEE6DE);
+
   // Overlay
   static const scrim = Color(0xFF2B1F18);
   static const scrim38 = Color(0x612B1F18);

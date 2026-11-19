@@ -24,7 +24,13 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Uang | integer rupiah, tanpa sen | IDR tidak punya pecahan praktis |
 | Uji | Pest (API) + widget test per layar | AC epic bisa diverifikasi otomatis |
 | Copy UI | mengikuti Figma apa adanya (Inggris) sebagai locale default; terjemahan Indonesia ada di `app_id.arb` | PRD §0: Figma menang untuk tampilan; ganti satu baris `locale` untuk versi ID |
-| Aset gambar | 7 foto Home diekspor dari Figma ke `frontend/assets/images/` (bukan placeholder) | tampilan identik dengan desain sejak part awal |
+| Aset gambar | 14 foto produk & hero diekspor dari Figma ke `frontend/assets/images/` (bukan placeholder) | tampilan identik dengan desain sejak part awal |
+| Angka Closet | **selalu dihitung** dari `closetProvider` (bukan konstanta): stat, Home, tab All, dan "recently worn" | permintaan user: jumlah item menyesuaikan kondisi asli aplikasi |
+| Seed Closet | 42 item (12 tops · 10 bottoms · 8 shoes · 5 bags · 7 outerwear) dengan status 28/9/5 dan aturan cuci per kategori | mempertahankan angka Figma/D1, tapi sebagai data yang bisa berubah |
+| Foto item mock | 4 foto produk Figma dipakai ulang + tint warna sesuai `colorName`; foto asli menyusul di alur kamera | desain hanya menyediakan 4 foto; tint menjaga variasi tanpa aset palsu baru |
+| Filter Closet | state lokal layar (query + kategori) dengan debounce 300 ms | 42 item cukup difilter di klien; tidak perlu state global |
+| Sheet item | aksi worn / washed / laundry / ready / hapus + undo; belum ada desain 05a–05d | R-4.8 mewajibkan "tandai dicuci" agar status bisa kembali Ready |
+| Tambah item cepat | nama + kategori + harga; foto & warna default kategori | alur kamera 03/10/11 dan deteksi warna 04/04a masuk Part 4 |
 
 ## Perubahan yang perlu disinkronkan ke Figma
 
@@ -32,3 +38,4 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 2. Skala tipe: body 13, card detail 12, card title 14, CTA 15, badge 10, hero 22 (D2).
 3. Layar auth dengan tombol Google/Apple (gap #1).
 4. Sheet "mark as washed" (gap #2).
+5. Closet 02: pill status memakai angka 28/9/5 dan tab `Outerwear` ikut ditampilkan.

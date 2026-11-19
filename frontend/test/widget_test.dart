@@ -78,10 +78,8 @@ void main() {
     await tester.tap(find.text('Closet').last);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('2-column grid, search, category filters, empty state, item detail.'),
-      findsOneWidget,
-    );
+    expect(find.text('Your wardrobe'), findsOneWidget);
+    expect(find.text('42 ITEMS'), findsOneWidget);
     expect(find.text('Effortless chic'), findsNothing);
   });
 

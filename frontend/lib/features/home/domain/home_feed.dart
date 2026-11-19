@@ -5,6 +5,8 @@
 /// diganti dari mock ke HTTP tanpa mengubah widget.
 library;
 
+import 'package:fitin_app/core/domain/wardrobe_stats.dart';
+
 /// Jenis slide hero. Menentukan copy dan tujuan tap.
 enum HeroKind { dailyEdit, wishlist, stylist }
 
@@ -22,26 +24,6 @@ class HeroSlide {
 
   /// Kekuatan scrim gelap di atas foto (Figma: 0.26 / 0.34 / 0.46).
   final double scrimOpacity;
-}
-
-/// Empat angka status. Invariant (keputusan D1):
-/// `ready + needsWash + inLaundry == total`.
-class WardrobeStats {
-  const WardrobeStats({
-    required this.total,
-    required this.ready,
-    required this.needsWash,
-    required this.inLaundry,
-  });
-
-  final int total;
-  final int ready;
-  final int needsWash;
-  final int inLaundry;
-
-  bool get isEmpty => total == 0;
-
-  bool get isConsistent => ready + needsWash + inLaundry == total;
 }
 
 class WishlistSummary {
@@ -105,4 +87,26 @@ class HomeFeed {
   final WishlistSummary wishlist;
   final StylistPrompt stylist;
   final List<RecentItem> recentItems;
+
+  /// Dipakai untuk menempelkan angka closet yang **hidup** ke konten statis
+  /// (hero, wishlist, stylist) tanpa memuat ulang seluruh feed.
+  HomeFeed copyWith({
+    String? userName,
+    String? weatherLabel,
+    WardrobeStats? stats,
+    List<HeroSlide>? heroSlides,
+    WishlistSummary? wishlist,
+    StylistPrompt? stylist,
+    List<RecentItem>? recentItems,
+  }) {
+    return HomeFeed(
+      userName: userName ?? this.userName,
+      weatherLabel: weatherLabel ?? this.weatherLabel,
+      stats: stats ?? this.stats,
+      heroSlides: heroSlides ?? this.heroSlides,
+      wishlist: wishlist ?? this.wishlist,
+      stylist: stylist ?? this.stylist,
+      recentItems: recentItems ?? this.recentItems,
+    );
+  }
 }

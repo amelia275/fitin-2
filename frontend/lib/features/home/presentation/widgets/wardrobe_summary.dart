@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
-import 'package:fitin_app/features/home/domain/home_feed.dart';
+import 'package:fitin_app/core/domain/wardrobe_stats.dart';
 
 /// Stat bar cokelat: 4 angka status yang selalu menjumlah (keputusan D1).
 /// Di layar 360 ke bawah tiap grup mengecil sendiri lewat `FittedBox`.

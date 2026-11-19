@@ -1,3 +1,4 @@
+import 'package:fitin_app/core/domain/wardrobe_stats.dart';
 import 'package:fitin_app/features/home/domain/home_feed.dart';
 
 /// Kontrak data Home. Implementasi HTTP menyusul saat backend siap;
@@ -6,8 +7,11 @@ abstract interface class HomeRepository {
   Future<HomeFeed> fetch();
 }
 
-/// Data contoh yang mengikuti Figma `01/01a/01b` + keputusan D1
-/// (42 = 28 ready + 9 needs wash + 5 in laundry).
+/// Konten contoh yang mengikuti Figma `01/01a/01b`.
+///
+/// `stats` dan `recentItems` sengaja kosong: keduanya diisi `homeFeedProvider`
+/// dari `closetProvider`, sehingga angka Home selalu sama dengan isi Closet
+/// (keputusan D1) dan tidak pernah menjadi konstanta.
 class MockHomeRepository implements HomeRepository {
   const MockHomeRepository();
 
@@ -17,7 +21,7 @@ class MockHomeRepository implements HomeRepository {
     return const HomeFeed(
       userName: 'Ayu',
       weatherLabel: '28°C humid',
-      stats: WardrobeStats(total: 42, ready: 28, needsWash: 9, inLaundry: 5),
+      stats: WardrobeStats.empty(),
       heroSlides: [
         HeroSlide(
           kind: HeroKind.dailyEdit,
@@ -52,20 +56,7 @@ class MockHomeRepository implements HomeRepository {
         weather: '28°C humid',
         suggestions: ['class', 'internship', 'dinner'],
       ),
-      recentItems: [
-        RecentItem(
-          name: 'Ivory Silk Blouse',
-          asset: 'assets/images/item_blouse.png',
-        ),
-        RecentItem(
-          name: 'Rose Wide-Leg',
-          asset: 'assets/images/item_trousers.png',
-        ),
-        RecentItem(
-          name: 'Court Sneakers',
-          asset: 'assets/images/item_sneakers.png',
-        ),
-      ],
+      recentItems: [],
     );
   }
 }

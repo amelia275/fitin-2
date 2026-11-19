@@ -12,12 +12,14 @@ class SecondaryButton extends StatelessWidget {
     this.onPressed,
     this.expanded = true,
     this.foreground = AppColors.support2,
+    this.background = AppColors.surface3,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool expanded;
   final Color foreground;
+  final Color background;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class SecondaryButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       child: Material(
-        color: AppColors.surface3,
+        color: background,
         borderRadius: radius,
         child: InkWell(
           onTap: onPressed,

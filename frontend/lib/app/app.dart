@@ -6,9 +6,12 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/router.dart';
 import 'package:fitin_app/app/theme/app_theme.dart';
 
-/// Akar aplikasi: tema, lokalisasi (`id` default), dan router 5 tab.
+/// Akar aplikasi: tema, lokalisasi, dan router 5 tab.
 class FitInApp extends StatefulWidget {
-  const FitInApp({super.key});
+  const FitInApp({super.key, this.initialLocation = '/home'});
+
+  /// Dipakai widget test untuk langsung membuka tab tertentu.
+  final String initialLocation;
 
   static const supportedLocales = <Locale>[Locale('id'), Locale('en')];
 
@@ -17,7 +20,9 @@ class FitInApp extends StatefulWidget {
 }
 
 class _FitInAppState extends State<FitInApp> {
-  late final GoRouter _router = createAppRouter();
+  late final GoRouter _router = createAppRouter(
+    initialLocation: widget.initialLocation,
+  );
 
   @override
   Widget build(BuildContext context) {
