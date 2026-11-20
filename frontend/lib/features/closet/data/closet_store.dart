@@ -36,6 +36,12 @@ class ClosetNotifier extends AsyncNotifier<List<ClosetItem>> {
       if (item.id != id) item,
   ]);
 
+  /// Menyimpan hasil edit (05a) tanpa mengubah posisi di daftar.
+  void update(ClosetItem item) => _commit([
+    for (final existing in _items)
+      if (existing.id == item.id) item else existing,
+  ]);
+
   /// Mencatat pemakaian: wears +1, `wears_since_wash` +1, lalu status
   /// mengikuti ambang kategori (PRD §8.2). Item di laundry tidak berubah.
   void markWorn(String id, {DateTime? on}) {

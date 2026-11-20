@@ -169,5 +169,128 @@
   "addItemSave": "Simpan item",
   "addItemPhotoNote": "Kamera masuk di Part 4 — untuk sekarang memakai foto kategori.",
   "commonCancel": "Batal",
-  "commonUndo": "Urungkan"
+  "commonUndo": "Urungkan",
+  "commonDone": "Selesai",
+  "commonBack": "Kembali",
+
+  "statusReadyToWear": "Siap dipakai",
+  "statusNeedsWashing": "Perlu dicuci",
+
+  "itemBackToCloset": "Closet saya",
+  "itemDelete": "Hapus",
+  "itemSupportAdded": "Item sehari-hari · Ditambahkan {date}",
+  "@itemSupportAdded": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "itemSupportWornToday": "Item sehari-hari · Dipakai hari ini, {ordinal} kali",
+  "@itemSupportWornToday": {
+    "placeholders": { "ordinal": { "type": "String" } }
+  },
+  "itemWearsLabel": "Dipakai",
+  "itemPriceLabel": "Harga",
+  "itemCostPerWearLabel": "Biaya per pakai",
+  "itemStartsAtLabel": "Mulai dari",
+  "itemDetails": "Detail item",
+  "itemCategoryLabel": "Kategori",
+  "itemColorLabel": "Warna",
+  "itemBrandLabel": "Merek",
+  "itemAvailabilityLabel": "Ketersediaan",
+  "itemEdit": "Ubah item",
+  "itemLogWear": "Catat pemakaian",
+  "itemLoggedToday": "Sudah dicatat hari ini",
+  "itemWearLoggedToast": "Pemakaian tercatat · total {count}",
+  "@itemWearLoggedToast": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "itemNotFoundTitle": "Item ini sudah tidak ada",
+  "itemNotFoundBody": "Mungkin sudah dihapus dari closet Anda.",
+  "itemBackToClosetCta": "Kembali ke closet",
+
+  "itemDeleteTitle": "Hapus dari closet?",
+  "itemDeleteBody": "{name} keluar dari closet Anda. {count, plural, =0{Riwayat pemakaiannya tetap ada di Insights.} other{Riwayat {count} pemakaiannya tetap ada di Insights.}}",
+  "@itemDeleteBody": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "itemKeepIt": "Simpan saja",
+  "itemRemove": "Hapus",
+
+  "editItemTitle": "Ubah item",
+  "editItemSupport": "Perbarui data yang tersimpan untuk item ini.",
+  "editItemPhoto": "Ganti foto",
+  "editItemName": "Nama item",
+  "editItemNameHint": "mis. Ivory Silk Blouse",
+  "editItemBrand": "Merek (opsional)",
+  "editItemBrandHint": "Nama merek",
+  "editItemPrice": "Harga beli (opsional)",
+  "editItemSave": "Simpan perubahan",
+  "editItemSaved": "Perubahan disimpan",
+
+  "colourLabel": "Warna",
+  "colourAutoDetected": "Terdeteksi otomatis",
+  "colourReadFromPhoto": "Dibaca dari foto · {tone}",
+  "@colourReadFromPhoto": {
+    "placeholders": { "tone": { "type": "String" } }
+  },
+  "colourNotRight": "Kurang tepat?",
+  "colourAdjustTitle": "Sesuaikan warna",
+  "colourAdjustBody": "Kami membaca {name} dari foto Anda. Geser agar sesuai item asli.",
+  "@colourAdjustBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "colourHue": "Rona",
+  "colourSaturation": "Kepekatan",
+  "colourLightness": "Terang",
+  "colourUseDetected": "Pakai deteksi",
+  "colourSave": "Simpan warna",
+  "colourToneWarmNeutral": "netral hangat",
+  "colourToneCoolNeutral": "netral dingin",
+  "colourToneNeutral": "netral",
+  "colourToneWarm": "hangat",
+  "colourToneCool": "dingin",
+
+  "photoSheetTitle": "Tambah foto",
+  "photoTake": "Ambil foto",
+  "photoLibrary": "Pilih dari galeri",
+  "photoCameraUnavailable": "Kamera tidak tersedia di perangkat ini. Pilih dari galeri.",
+
+  "wearTitle": "Catat pemakaian",
+  "wearSupport": "Masuk ke biaya per pakai dan Insights.",
+  "wearAfterToday": "setelah hari ini",
+  "wearWearsMeta": "{count} kali pakai · {cpw} per pakai",
+  "@wearWearsMeta": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "cpw": { "type": "String" }
+    }
+  },
+  "wearWhen": "Kapan",
+  "wearToday": "Hari ini · {date}",
+  "@wearToday": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "wearOccasion": "Acara",
+  "wearOccasionCampus": "Kampus",
+  "wearOccasionWork": "Kerja",
+  "wearOccasionDinner": "Makan malam",
+  "wearOccasionWeekend": "Akhir pekan",
+  "wearWornWith": "Dipakai dengan · {count, plural, =0{0 item} other{{count} item}}",
+  "@wearWornWith": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wearWornWithCaption": "Tambahkan item yang dipakai bersamanya.",
+  "wearAddPiece": "Tambah item",
+  "wearFeel": "Terasa bagaimana",
+  "wearFeelJustRight": "Pas",
+  "wearFeelABitWarm": "Agak hangat",
+  "wearFeelTooMuch": "Terlalu panas",
+  "wearNote": "Tambah catatan (opsional)",
+  "wearCpwAfter": "Biaya per pakai menjadi {amount} setelah ini.",
+  "@wearCpwAfter": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "wearSubmit": "Catat pemakaian",
+  "wearLogged": "Pemakaian tercatat"
 }

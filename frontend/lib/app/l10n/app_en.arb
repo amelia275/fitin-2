@@ -130,5 +130,128 @@
   "addItemSave": "Save piece",
   "addItemPhotoNote": "Camera capture arrives in Part 4 — a category photo is used for now.",
   "commonCancel": "Cancel",
-  "commonUndo": "Undo"
+  "commonUndo": "Undo",
+  "commonDone": "Done",
+  "commonBack": "Back",
+
+  "statusReadyToWear": "Ready to wear",
+  "statusNeedsWashing": "Needs washing",
+
+  "itemBackToCloset": "My closet",
+  "itemDelete": "Delete",
+  "itemSupportAdded": "Everyday essential · Added {date}",
+  "@itemSupportAdded": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "itemSupportWornToday": "Everyday essential · Worn today, {ordinal} time",
+  "@itemSupportWornToday": {
+    "placeholders": { "ordinal": { "type": "String" } }
+  },
+  "itemWearsLabel": "Wears",
+  "itemPriceLabel": "Price",
+  "itemCostPerWearLabel": "Cost per wear",
+  "itemStartsAtLabel": "Starts at",
+  "itemDetails": "Item details",
+  "itemCategoryLabel": "Category",
+  "itemColorLabel": "Color",
+  "itemBrandLabel": "Brand",
+  "itemAvailabilityLabel": "Availability",
+  "itemEdit": "Edit item",
+  "itemLogWear": "Log wear",
+  "itemLoggedToday": "Logged today",
+  "itemWearLoggedToast": "Wear logged · {count} total",
+  "@itemWearLoggedToast": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "itemNotFoundTitle": "This piece is gone",
+  "itemNotFoundBody": "It may have been removed from your closet.",
+  "itemBackToClosetCta": "Back to closet",
+
+  "itemDeleteTitle": "Remove from closet?",
+  "itemDeleteBody": "{name} leaves your closet. {count, plural, =0{Its wear history stays in Insights.} =1{Its 1 wear stays in Insights.} other{Its {count} wears stay in Insights.}}",
+  "@itemDeleteBody": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "itemKeepIt": "Keep it",
+  "itemRemove": "Remove",
+
+  "editItemTitle": "Edit item",
+  "editItemSupport": "Update what's saved about this piece.",
+  "editItemPhoto": "Change photo",
+  "editItemName": "Item name",
+  "editItemNameHint": "e.g. Ivory Silk Blouse",
+  "editItemBrand": "Brand (optional)",
+  "editItemBrandHint": "Brand name",
+  "editItemPrice": "Purchase price (optional)",
+  "editItemSave": "Save changes",
+  "editItemSaved": "Changes saved",
+
+  "colourLabel": "Color",
+  "colourAutoDetected": "Auto-detected",
+  "colourReadFromPhoto": "Read from your photo · {tone}",
+  "@colourReadFromPhoto": {
+    "placeholders": { "tone": { "type": "String" } }
+  },
+  "colourNotRight": "Not right?",
+  "colourAdjustTitle": "Adjust colour",
+  "colourAdjustBody": "We read {name} from your photo. Drag to match the real piece.",
+  "@colourAdjustBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "colourHue": "Hue",
+  "colourSaturation": "Saturation",
+  "colourLightness": "Lightness",
+  "colourUseDetected": "Use detected",
+  "colourSave": "Save colour",
+  "colourToneWarmNeutral": "warm neutral",
+  "colourToneCoolNeutral": "cool neutral",
+  "colourToneNeutral": "neutral",
+  "colourToneWarm": "warm",
+  "colourToneCool": "cool",
+
+  "photoSheetTitle": "Add a photo",
+  "photoTake": "Take a photo",
+  "photoLibrary": "Choose from library",
+  "photoCameraUnavailable": "Camera is not available on this device. Choose from library instead.",
+
+  "wearTitle": "Log a wear",
+  "wearSupport": "It counts toward cost per wear and Insights.",
+  "wearAfterToday": "after today",
+  "wearWearsMeta": "{count} wears · {cpw} per wear",
+  "@wearWearsMeta": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "cpw": { "type": "String" }
+    }
+  },
+  "wearWhen": "When",
+  "wearToday": "Today · {date}",
+  "@wearToday": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "wearOccasion": "Occasion",
+  "wearOccasionCampus": "Campus",
+  "wearOccasionWork": "Work",
+  "wearOccasionDinner": "Dinner",
+  "wearOccasionWeekend": "Weekend",
+  "wearWornWith": "Worn with · {count, plural, =0{0 pieces} =1{1 piece} other{{count} pieces}}",
+  "@wearWornWith": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wearWornWithCaption": "Pull in every piece you wore with it.",
+  "wearAddPiece": "Add a piece",
+  "wearFeel": "How it felt",
+  "wearFeelJustRight": "Just right",
+  "wearFeelABitWarm": "A bit warm",
+  "wearFeelTooMuch": "Too much",
+  "wearNote": "Add a note (optional)",
+  "wearCpwAfter": "Cost per wear becomes {amount} after this wear.",
+  "@wearCpwAfter": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "wearSubmit": "Log this wear",
+  "wearLogged": "Wear logged"
 }

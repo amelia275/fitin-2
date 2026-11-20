@@ -52,6 +52,7 @@ class ClosetItem {
     this.wearsSinceWash = 0,
     this.lastWorn,
     this.tint,
+    this.brand,
   });
 
   final String id;
@@ -82,6 +83,9 @@ class ClosetItem {
 
   /// Tint opsional untuk variasi foto mock. `null` = foto asli Figma.
   final int? tint;
+
+  /// Merek (opsional, PRD R-4.4).
+  final String? brand;
 
   bool get isReady => status == ItemStatus.ready;
   bool get needsWash => status == ItemStatus.needsWash;
@@ -117,6 +121,7 @@ class ClosetItem {
     'wearsSinceWash': wearsSinceWash,
     'lastWorn': lastWorn?.toIso8601String(),
     'tint': tint,
+    'brand': brand,
   };
 
   /// Toleran terhadap data lama: field yang hilang memakai nilai aman
@@ -142,6 +147,7 @@ class ClosetItem {
       wearsSinceWash: (json['wearsSinceWash'] as num?)?.toInt() ?? 0,
       lastWorn: _dateOrNull(json['lastWorn']),
       tint: (json['tint'] as num?)?.toInt(),
+      brand: json['brand'] as String?,
     );
   }
 
@@ -175,6 +181,7 @@ class ClosetItem {
     int? wearsSinceWash,
     Object? lastWorn = _unset,
     Object? tint = _unset,
+    Object? brand = _unset,
   }) {
     return ClosetItem(
       id: id ?? this.id,
@@ -192,6 +199,7 @@ class ClosetItem {
           ? this.lastWorn
           : lastWorn as DateTime?,
       tint: identical(tint, _unset) ? this.tint : tint as int?,
+      brand: identical(brand, _unset) ? this.brand : brand as String?,
     );
   }
 }
