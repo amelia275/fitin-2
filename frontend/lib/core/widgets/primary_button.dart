@@ -11,34 +11,42 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.expanded = true,
+    this.height = AppSpace.buttonHeight,
+    this.background = AppColors.ink4,
+    this.foreground = AppColors.white,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool expanded;
+  final double height;
+
+  /// Bisa diganti untuk aksi destruktif (05c: `Remove` memakai `#9E4A36`).
+  final Color background;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final radius = BorderRadius.circular(AppSpace.radiusButton);
+    final radius = BorderRadius.circular(height / 2);
     final button = Semantics(
       button: true,
       enabled: enabled,
       child: Material(
-        color: enabled ? AppColors.ink4 : AppColors.surface3,
+        color: enabled ? background : AppColors.surface3,
         borderRadius: radius,
         child: InkWell(
           onTap: onPressed,
           borderRadius: radius,
           child: SizedBox(
-            height: AppSpace.buttonHeight,
+            height: height,
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
                   label,
                   style: AppType.cta.copyWith(
-                    color: enabled ? AppColors.white : AppColors.label4,
+                    color: enabled ? foreground : AppColors.label4,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -13,6 +13,7 @@ class SecondaryButton extends StatelessWidget {
     this.expanded = true,
     this.foreground = AppColors.support2,
     this.background = AppColors.surface3,
+    this.height = AppSpace.buttonHeight,
   });
 
   final String label;
@@ -20,11 +21,12 @@ class SecondaryButton extends StatelessWidget {
   final bool expanded;
   final Color foreground;
   final Color background;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final radius = BorderRadius.circular(AppSpace.radiusButton);
+    final radius = BorderRadius.circular(height / 2);
     final button = Semantics(
       button: true,
       enabled: enabled,
@@ -35,7 +37,7 @@ class SecondaryButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: radius,
           child: Container(
-            height: AppSpace.buttonHeight,
+            height: height,
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: AppColors.border4),

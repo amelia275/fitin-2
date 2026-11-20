@@ -1,8 +1,14 @@
 import 'package:fitin_app/app/app.dart';
+import 'package:fitin_app/core/services/colour_detector.dart';
+import 'package:fitin_app/core/services/photo_cropper.dart';
+import 'package:fitin_app/core/services/photo_picker.dart';
+import 'package:fitin_app/core/widgets/primary_button.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
+import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/closet/data/closet_store.dart';
+import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +20,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _EmptyCloset extends ClosetNotifier {
   @override
   Future<List<ClosetItem>> build() async => const [];
+}
+
+/// Kamera palsu: selalu mengembalikan foto produk yang dibundel.
+class _FakePhotoPicker implements PhotoPicker {
+  @override
+  Future<String?> pick(PhotoSource source) async =>
+      'assets/images/item_ivory_blouse.png';
+}
+
+/// Crop palsu: tidak memproses gambar sungguhan di widget test.
+class _FakePhotoCropper implements PhotoCropper {
+  @override
+  Future<String> crop({
+    required String source,
+    required Rect crop,
+    required double areaAspect,
+  }) async => source;
+}
+
+/// Deteksi warna palsu supaya tidak mendekode gambar di widget test.
+class _FakeColourDetector implements ColourDetector {
+  @override
+  Future<DetectedColour?> detect(String source) async =>
+      const DetectedColour(name: 'Ivory', colour: Color(0xFFEFE6DA));
 }
 
 /// Container dengan penyimpanan di memori, sudah selesai memuat data.
@@ -46,6 +76,10 @@ Future<void> pumpCloset(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
         closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        wearLogRepositoryProvider.overrideWithValue(MemoryWearLogRepository()),
+        photoPickerProvider.overrideWithValue(_FakePhotoPicker()),
+        photoCropperProvider.overrideWithValue(_FakePhotoCropper()),
+        colourDetectorProvider.overrideWithValue(_FakeColourDetector()),
         ...overrides,
       ],
       child: const FitInApp(initialLocation: '/closet'),
@@ -261,33 +295,36 @@ void main() {
         expect(await LocalClosetRepository().load(), isNull);
       });
 
-      test('menyimpan lalu memuat kembali dari penyimpanan perangkat', () async {
-        final repository = LocalClosetRepository();
-        await repository.save([
-          ClosetItem(
-            id: 'cam-1',
-            name: 'Silk Scarf',
-            category: ClosetCategory.tops,
-            colorName: 'Ivory',
-            colorHex: 0xFFEFE6DA,
-            asset: 'C:/photos/silk-scarf.jpg',
-            status: ItemStatus.needsWash,
-            price: 150000,
-            addedAt: DateTime(2026, 11, 19),
-            wearsCount: 2,
-            wearsSinceWash: 1,
-            lastWorn: DateTime(2026, 11, 18),
-          ),
-        ]);
+      test(
+        'menyimpan lalu memuat kembali dari penyimpanan perangkat',
+        () async {
+          final repository = LocalClosetRepository();
+          await repository.save([
+            ClosetItem(
+              id: 'cam-1',
+              name: 'Silk Scarf',
+              category: ClosetCategory.tops,
+              colorName: 'Ivory',
+              colorHex: 0xFFEFE6DA,
+              asset: 'C:/photos/silk-scarf.jpg',
+              status: ItemStatus.needsWash,
+              price: 150000,
+              addedAt: DateTime(2026, 11, 19),
+              wearsCount: 2,
+              wearsSinceWash: 1,
+              lastWorn: DateTime(2026, 11, 18),
+            ),
+          ]);
 
-        final loaded = await repository.load();
+          final loaded = await repository.load();
 
-        expect(loaded, hasLength(1));
-        expect(loaded!.single.name, 'Silk Scarf');
-        expect(loaded.single.status, ItemStatus.needsWash);
-        expect(loaded.single.photoIsFile, isTrue);
-        expect(loaded.single.costPerWear, 75000);
-      });
+          expect(loaded, hasLength(1));
+          expect(loaded!.single.name, 'Silk Scarf');
+          expect(loaded.single.status, ItemStatus.needsWash);
+          expect(loaded.single.photoIsFile, isTrue);
+          expect(loaded.single.costPerWear, 75000);
+        },
+      );
 
       test('data rusak kembali ke seed, bukan crash', () async {
         SharedPreferences.setMockInitialValues({'closet.items': '{bukan json'});
@@ -351,7 +388,7 @@ void main() {
       expect(find.text('Ivory Silk Blouse'), findsOneWidget);
     });
 
-    testWidgets('mark as worn lewat sheet mengubah Closet & Home', (
+    testWidgets('detail item menampilkan ringkasan dan spesifikasi', (
       tester,
     ) async {
       await pumpCloset(tester);
@@ -359,8 +396,43 @@ void main() {
       await tester.tap(find.text('Ivory Silk Blouse'));
       await tester.pumpAndSettle();
 
-      expect(find.text('UPDATE THIS PIECE'), findsOneWidget);
-      await tester.tap(find.text('Mark as worn'));
+      expect(find.text('Ivory Silk Blouse'), findsOneWidget);
+      expect(find.textContaining('Everyday essential'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
+      expect(find.text('Rp 312.000'), findsOneWidget);
+      expect(find.text('Rp 26.000'), findsOneWidget);
+      expect(find.text('ITEM DETAILS'), findsOneWidget);
+      expect(find.text('Tops'), findsOneWidget);
+      expect(find.text('Ivory'), findsOneWidget);
+      expect(find.text('Ready to wear'), findsOneWidget);
+      expect(find.byKey(const ValueKey('item-edit')), findsOneWidget);
+      expect(find.byKey(const ValueKey('item-log-wear')), findsOneWidget);
+    });
+
+    testWidgets('log wear menambah wears, toast, dan status Closet', (
+      tester,
+    ) async {
+      await pumpCloset(tester);
+
+      await tester.tap(find.text('Ivory Silk Blouse'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('item-log-wear')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Log a wear'), findsOneWidget);
+      expect(find.text('13'), findsOneWidget);
+      expect(find.textContaining('12 wears'), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('wear-submit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('wear-submit')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wear logged · 13 total'), findsOneWidget);
+      expect(find.text('Logged today'), findsOneWidget);
+      expect(find.text('● NEEDS WASHING'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.chevron_left).first);
       await tester.pumpAndSettle();
 
       final ready = find.byKey(const ValueKey('closet-pill-ready'));
@@ -373,30 +445,155 @@ void main() {
         find.descendant(of: wash, matching: find.text('10')),
         findsOneWidget,
       );
-
-      await tester.tap(find.text('Home').last);
-      await tester.pumpAndSettle();
-
-      expect(find.text('27'), findsWidgets);
-      expect(find.text('10'), findsWidgets);
     });
 
-    testWidgets('tambah item langsung menambah total', (tester) async {
+    testWidgets('worn with picker menambah companion ke log', (tester) async {
+      await pumpCloset(tester);
+
+      await tester.tap(find.text('Ivory Silk Blouse'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('item-log-wear')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const ValueKey('wear-add-piece')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('wear-add-piece')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Worn with'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('picker-itm-02')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('picker-done')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('WORN WITH · 1 PIECE'), findsOneWidget);
+    });
+
+    testWidgets('edit item menyimpan nama, merek, dan availability', (
+      tester,
+    ) async {
+      await pumpCloset(tester);
+
+      await tester.tap(find.text('Ivory Silk Blouse'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('item-edit')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit item'), findsWidgets);
+      await tester.enterText(
+        find.byKey(const ValueKey('edit-item-name')),
+        'Ivory Silk Blouse 2',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('edit-item-brand')),
+        'Atelier',
+      );
+      await tester.tap(find.byKey(const ValueKey('edit-status-needsWash')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const ValueKey('edit-item-save')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-item-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ivory Silk Blouse 2'), findsOneWidget);
+      expect(find.text('Atelier'), findsOneWidget);
+      expect(find.text('Needs washing'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.chevron_left).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Ivory Silk Blouse 2'), findsOneWidget);
+    });
+
+    testWidgets('hapus item meminta konfirmasi lalu menghapus dari Closet', (
+      tester,
+    ) async {
+      await pumpCloset(tester);
+
+      await tester.tap(find.text('Ivory Silk Blouse'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('DELETE'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Remove from closet?'), findsOneWidget);
+      expect(find.textContaining('leaves your closet'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('delete-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('41 ITEMS'), findsOneWidget);
+      expect(find.text('Ivory Silk Blouse'), findsNothing);
+    });
+
+    testWidgets('alur tambah: foto → review/crop → detail → simpan', (
+      tester,
+    ) async {
       await pumpCloset(tester);
 
       await tester.tap(find.text('Add item'));
       await tester.pumpAndSettle();
 
+      // 03 — belum ada foto, Continue mati.
+      expect(find.text('Add to your closet'), findsOneWidget);
+      expect(find.text('PHOTO TIPS'), findsOneWidget);
+      final continueButton = find.byKey(const ValueKey('add-continue'));
+      expect(tester.widget<PrimaryButton>(continueButton).onPressed, isNull);
+
+      await tester.tap(find.byKey(const ValueKey('add-photo-surface')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('photo-camera')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Change photo'), findsOneWidget);
+
+      await tester.tap(continueButton);
+      await tester.pumpAndSettle();
+
+      // 11 — review & crop.
+      expect(find.text('Review your photo'), findsOneWidget);
+      expect(find.byKey(const ValueKey('crop-original')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('crop-square')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('crop-use-photo')));
+      await tester.pumpAndSettle();
+
+      // 04 — detail.
+      expect(find.text('Item details'), findsOneWidget);
       await tester.enterText(
-        find.byKey(const ValueKey('add-item-name')),
+        find.byKey(const ValueKey('add-name')),
         'Silk Scarf',
       );
+      await tester.enterText(
+        find.byKey(const ValueKey('add-brand')),
+        'Atelier',
+      );
+      await tester.enterText(find.byKey(const ValueKey('add-price')), '150000');
+      await tester.tap(find.byKey(const ValueKey('add-category-bottoms')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save piece'));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('add-status-needsWash')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-status-needsWash')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const ValueKey('add-save')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-save')));
       await tester.pumpAndSettle();
 
       expect(find.text('43 ITEMS'), findsOneWidget);
       expect(find.text('Silk Scarf'), findsOneWidget);
+
+      // Item baru tersimpan dengan warna & status yang dipilih.
+      await tester.tap(find.text('Silk Scarf'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bottoms'), findsOneWidget);
+      expect(find.text('Ivory'), findsOneWidget);
+      expect(find.text('Atelier'), findsOneWidget);
+      // Harga dan cost per wear sama karena item belum pernah dipakai.
+      expect(find.text('Rp 150.000'), findsNWidgets(2));
+      expect(find.text('Needs washing'), findsOneWidget);
     });
 
     testWidgets('closet kosong menampilkan 02b, bukan grid', (tester) async {

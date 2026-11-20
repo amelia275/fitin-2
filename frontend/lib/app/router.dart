@@ -1,6 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:fitin_app/features/closet/presentation/add_item_screen.dart';
 import 'package:fitin_app/features/closet/presentation/closet_screen.dart';
+import 'package:fitin_app/features/closet/presentation/item_detail_screen.dart';
+import 'package:fitin_app/features/closet/presentation/item_edit_screen.dart';
+import 'package:fitin_app/features/closet/presentation/log_wear_screen.dart';
 import 'package:fitin_app/features/home/presentation/home_screen.dart';
 import 'package:fitin_app/features/insights/presentation/insights_screen.dart';
 import 'package:fitin_app/features/shell/presentation/app_shell.dart';
@@ -61,6 +65,27 @@ GoRouter createAppRouter({String initialLocation = '/home'}) {
             ],
           ),
         ],
+      ),
+      // Layar detail & alur tambah berada di luar shell supaya bottom nav
+      // tidak tampil (Figma 03/04/05/11 memakai seluruh tinggi layar).
+      GoRoute(
+        path: '/closet/add',
+        builder: (context, state) => const AddItemScreen(),
+      ),
+      GoRoute(
+        path: '/closet/item/:id',
+        builder: (context, state) =>
+            ItemDetailScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/closet/item/:id/edit',
+        builder: (context, state) =>
+            ItemEditScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/closet/item/:id/wear',
+        builder: (context, state) =>
+            LogWearScreen(itemId: state.pathParameters['id']!),
       ),
     ],
   );

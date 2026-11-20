@@ -13,6 +13,8 @@ class AppChip extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.count,
+    this.selectedBackground,
+    this.selectedForeground,
   });
 
   final String label;
@@ -20,9 +22,21 @@ class AppChip extends StatelessWidget {
   final VoidCallback? onTap;
   final int? count;
 
+  /// Dipakai chip availability di 05a supaya warna status tetap konsisten
+  /// dengan badge dan pill Closet.
+  final Color? selectedBackground;
+  final Color? selectedForeground;
+
   @override
   Widget build(BuildContext context) {
     final text = count == null ? label : '$label $count';
+    final background = selected
+        ? (selectedBackground ?? AppColors.ink4)
+        : AppColors.surface3;
+    final foreground = selected
+        ? (selectedForeground ?? AppColors.white)
+        : AppColors.support2;
+
     return Semantics(
       button: true,
       selected: selected,
@@ -33,17 +47,15 @@ class AppChip extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 32),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? AppColors.ink4 : AppColors.surface3,
+            color: background,
             borderRadius: BorderRadius.circular(AppSpace.radiusChip),
             border: Border.all(
-              color: selected ? AppColors.ink4 : AppColors.border4,
+              color: selected ? background : AppColors.border4,
             ),
           ),
           child: Text(
             text,
-            style: AppType.chip.copyWith(
-              color: selected ? AppColors.white : AppColors.support2,
-            ),
+            style: AppType.chip.copyWith(color: foreground),
             maxLines: 1,
           ),
         ),

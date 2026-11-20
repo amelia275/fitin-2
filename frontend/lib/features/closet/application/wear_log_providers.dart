@@ -20,11 +20,10 @@ class WearLogNotifier extends AsyncNotifier<List<WearLog>> {
   void log(WearLog log) => _commit([log, ..._logs]);
 
   /// Dipakai saat item dihapus: riwayatnya ikut hilang (R-4.5).
-  void removeForItem(String itemId) =>
-      _commit([
-        for (final log in _logs)
-          if (log.itemId != itemId) log,
-      ]);
+  void removeForItem(String itemId) => _commit([
+    for (final log in _logs)
+      if (log.itemId != itemId) log,
+  ]);
 
   void _commit(List<WearLog> next) {
     state = AsyncData(next);
@@ -40,21 +39,21 @@ class WearLogNotifier extends AsyncNotifier<List<WearLog>> {
   }
 }
 
-final wearLogProvider =
-    AsyncNotifierProvider<WearLogNotifier, List<WearLog>>(
-      WearLogNotifier.new,
-    );
+final wearLogProvider = AsyncNotifierProvider<WearLogNotifier, List<WearLog>>(
+  WearLogNotifier.new,
+);
 
 /// Semua log milik satu item, terbaru lebih dulu.
 final wearLogsForItemProvider = Provider.family<List<WearLog>, String>((
   ref,
   itemId,
 ) {
-  final logs = ref
-      .watch(wearLogProvider)
-      .value
-      ?.where((log) => log.itemId == itemId)
-      .toList() ??
+  final logs =
+      ref
+          .watch(wearLogProvider)
+          .value
+          ?.where((log) => log.itemId == itemId)
+          .toList() ??
       const <WearLog>[];
 
   return List<WearLog>.unmodifiable(

@@ -81,7 +81,11 @@ ColourTone colourTone(Color colour) {
   final warm = hue < 90 || hue >= 330;
   final cool = hue >= 150 && hue < 300;
 
-  if (hsl.saturation < 0.14) {
+  // Warna sangat pucat (Ivory, Cream, White) tetap dibaca sebagai netral
+  // meskipun saturasi HSL-nya tidak nol — sesuai copy Figma "warm neutral".
+  final pale = hsl.lightness > 0.85 && hsl.saturation < 0.45;
+
+  if (hsl.saturation < 0.14 || pale) {
     if (warm) return ColourTone.warmNeutral;
     if (cool) return ColourTone.coolNeutral;
     return ColourTone.neutral;

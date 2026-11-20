@@ -14,7 +14,6 @@ import 'package:fitin_app/features/closet/presentation/closet_labels.dart';
 import 'package:fitin_app/features/closet/presentation/widgets/closet_category_tabs.dart';
 import 'package:fitin_app/features/closet/presentation/widgets/closet_item_tile.dart';
 import 'package:fitin_app/features/closet/presentation/widgets/closet_search_field.dart';
-import 'package:fitin_app/features/closet/presentation/widgets/closet_sheets.dart';
 import 'package:fitin_app/features/closet/presentation/widgets/closet_states.dart';
 import 'package:fitin_app/features/closet/presentation/widgets/closet_status_card.dart';
 
@@ -152,9 +151,9 @@ class _ClosetScreenState extends ConsumerState<ClosetScreen> {
                   ),
                   if (isEmpty)
                     ClosetEmptyState(
-                      onAdd: () => showAddItemSheet(context, ref),
+                      onAdd: () => context.push('/closet/add'),
                       onSave: () => context.go('/wishlist'),
-                      onTakePhoto: () => showAddItemSheet(context, ref),
+                      onTakePhoto: () => context.push('/closet/add'),
                       onSaveLink: () => context.go('/wishlist'),
                     )
                   else ...[
@@ -167,7 +166,7 @@ class _ClosetScreenState extends ConsumerState<ClosetScreen> {
                       clearLabel: l.closetClear,
                       addLabel: l.closetAddItem,
                       onClear: _clearAll,
-                      onAdd: () => showAddItemSheet(context, ref),
+                      onAdd: () => context.push('/closet/add'),
                     ),
                     if (hasNoMatch)
                       ClosetNoMatchState(
@@ -176,8 +175,8 @@ class _ClosetScreenState extends ConsumerState<ClosetScreen> {
                             : closetCategoryLabel(l, _category!),
                         pieceCount: items.length,
                         onClearSearch: _clearAll,
-                        onAdd: () => showAddItemSheet(context, ref),
-                        onTakePhoto: () => showAddItemSheet(context, ref),
+                        onAdd: () => context.push('/closet/add'),
+                        onTakePhoto: () => context.push('/closet/add'),
                         onSaveLink: () => context.go('/wishlist'),
                       ),
                   ],
@@ -205,7 +204,7 @@ class _ClosetScreenState extends ConsumerState<ClosetScreen> {
                   return ClosetItemTile(
                     key: ValueKey('closet-item-${item.id}'),
                     item: item,
-                    onTap: () => showClosetItemActions(context, ref, item),
+                    onTap: () => context.push('/closet/item/${item.id}'),
                   );
                 }, childCount: filtered.length),
               ),

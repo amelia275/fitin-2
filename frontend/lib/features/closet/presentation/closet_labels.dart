@@ -33,6 +33,15 @@ String closetStatusShortLabel(AppLocalizations l, ItemStatus status) {
   };
 }
 
+/// Label panjang untuk badge detail item (05: `READY TO WEAR`).
+String closetStatusDetailLabel(AppLocalizations l, ItemStatus status) {
+  return switch (status) {
+    ItemStatus.ready => l.statusReadyToWear,
+    ItemStatus.needsWash => l.statusNeedsWashing,
+    ItemStatus.inLaundry => l.statusInLaundry,
+  };
+}
+
 Color closetStatusBackground(ItemStatus status) {
   return switch (status) {
     ItemStatus.ready => AppColors.accent1,

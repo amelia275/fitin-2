@@ -37,7 +37,8 @@ class ClosetNotifier extends AsyncNotifier<List<ClosetItem>> {
   ]);
 
   /// Menyimpan hasil edit (05a) tanpa mengubah posisi di daftar.
-  void update(ClosetItem item) => _commit([
+  /// Tidak dinamai `update` karena `AsyncNotifier` sudah punya method itu.
+  void replace(ClosetItem item) => _commit([
     for (final existing in _items)
       if (existing.id == item.id) item else existing,
   ]);

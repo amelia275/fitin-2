@@ -1,0 +1,124 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:fitin_app/app/app.dart';
+import 'package:fitin_app/features/closet/data/closet_repository.dart';
+import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
+import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
+import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
+import 'package:fitin_app/features/home/application/home_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _out = 'C:/Users/LENOVO/fitin/docs/preview';
+
+Future<void> _loadFonts() async {
+  final loader = FontLoader('PlusJakartaSans');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    loader.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$weight.ttf'));
+  }
+  await loader.load();
+
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(
+      Future.value(
+        File(
+          'C:/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+        ).readAsBytesSync().buffer.asByteData(),
+      ),
+    );
+  await icons.load();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(_loadFonts);
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 250)),
+    );
+    await tester.pump();
+  }
+
+  Future<GlobalKey> pumpApp(WidgetTester tester, String location) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: ProviderScope(
+          overrides: [
+            heroAutoAdvanceProvider.overrideWithValue(false),
+            closetRepositoryProvider.overrideWithValue(
+              MemoryClosetRepository(),
+            ),
+            wearLogRepositoryProvider.overrideWithValue(
+              MemoryWearLogRepository(),
+            ),
+          ],
+          child: FitInApp(initialLocation: location),
+        ),
+      ),
+    );
+    await settle(tester);
+    return key;
+  }
+
+  Future<void> shoot(WidgetTester tester, GlobalKey key, String name) async {
+    final boundary =
+        key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+    final bytes = await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 1);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      return data!.buffer.asUint8List();
+    });
+    File('$_out/$name.png').writeAsBytesSync(bytes!);
+  }
+
+  testWidgets('preview part 4', (tester) async {
+    final key = await pumpApp(tester, '/closet');
+
+    await tester.tap(find.text('Ivory Silk Blouse'));
+    await settle(tester);
+    await shoot(tester, key, 'item-05-detail');
+
+    await tester.tap(find.byKey(const ValueKey('item-edit')));
+    await settle(tester);
+    await shoot(tester, key, 'item-05a-edit');
+
+    await tester.tap(find.byKey(const ValueKey('edit-colour-adjust')));
+    await settle(tester);
+    await shoot(tester, key, 'item-04a-colour');
+    await tester.tap(find.byKey(const ValueKey('colour-use-detected')));
+    await settle(tester);
+    await tester.tapAt(const Offset(195, 80));
+    await settle(tester);
+
+    await tester.tap(find.byIcon(Icons.chevron_left).first);
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('item-log-wear')));
+    await settle(tester);
+    await shoot(tester, key, 'item-05b-log-wear');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('wear-submit')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('wear-submit')));
+    await settle(tester);
+    await shoot(tester, key, 'item-05d-wear-logged');
+
+    await tester.tap(find.text('DELETE'));
+    await settle(tester);
+    await shoot(tester, key, 'item-05c-delete');
+  });
+}
