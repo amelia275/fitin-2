@@ -8,12 +8,17 @@ import 'package:fitin_app/core/services/photo_picker.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
+import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
+import 'package:fitin_app/features/wishlist/application/purchase_receipt.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 const _out = 'C:/Users/LENOVO/fitin/docs/preview';
@@ -71,7 +76,13 @@ void main() {
     await tester.pump();
   }
 
-  Future<GlobalKey> pumpApp(WidgetTester tester, String location) async {
+  Future<GlobalKey> pumpApp(
+    WidgetTester tester,
+    String location, {
+    WishlistRepository? wishlistRepository,
+    Object? extra,
+    List<Override> overrides = const [],
+  }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
@@ -86,14 +97,18 @@ void main() {
             closetRepositoryProvider.overrideWithValue(
               MemoryClosetRepository(),
             ),
+            wishlistRepositoryProvider.overrideWithValue(
+              wishlistRepository ?? MemoryWishlistRepository(),
+            ),
             wearLogRepositoryProvider.overrideWithValue(
               MemoryWearLogRepository(),
             ),
             photoPickerProvider.overrideWithValue(_PreviewPhotoPicker()),
             photoCropperProvider.overrideWithValue(_PreviewCropper()),
             colourDetectorProvider.overrideWithValue(_PreviewDetector()),
+            ...overrides,
           ],
-          child: FitInApp(initialLocation: location),
+          child: FitInApp(initialLocation: location, extra: extra),
         ),
       ),
     );
@@ -167,5 +182,96 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('crop-use-photo')));
     await settle(tester);
     await shoot(tester, key, 'item-04-details');
+  });
+
+  testWidgets('preview part 5a', (tester) async {
+    final key = await pumpApp(tester, '/wishlist');
+    await shoot(tester, key, 'wishlist-08-list');
+
+    await tester.tap(find.byKey(const ValueKey('wishlist-filter-skip')));
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08e-skip-filter');
+
+    await tester.tap(find.byKey(const ValueKey('wishlist-filter-all')));
+    await settle(tester);
+
+    await tester.tap(find.text('Tan Leather Tote'));
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08a-detail');
+
+    await tester.tap(find.byKey(const ValueKey('wishlist-remove-save')));
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08c-remove-sheet');
+    await tester.tap(find.byKey(const ValueKey('wishlist-remove-keep')));
+    await settle(tester);
+
+    await tester.tap(find.byIcon(Icons.chevron_left).first);
+    await settle(tester);
+
+    await tester.tap(find.text('Rose Pleated Trousers'));
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08f-skip-detail');
+
+    await tester.tap(find.byKey(const ValueKey('wishlist-keep-anyway')));
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08j-kept');
+  });
+
+  testWidgets('preview part 5a empty', (tester) async {
+    final key = await pumpApp(
+      tester,
+      '/wishlist',
+      wishlistRepository: MemoryWishlistRepository(const []),
+    );
+    await shoot(tester, key, 'wishlist-08b-empty');
+  });
+
+  testWidgets('preview part 5b', (tester) async {
+    final key = await pumpApp(tester, '/wishlist/new');
+    await shoot(tester, key, 'wishlist-08g-form');
+
+    await tester.enterText(
+      find.byKey(const ValueKey('save-link-field')),
+      'shop.example.com/rose-pleated',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('save-name-field')),
+      'Rose Pleated Trousers',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('save-price-field')),
+      '649000',
+    );
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08g-filled');
+
+    await tester.tap(find.byKey(const ValueKey('save-check-cta')));
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08h-result');
+  });
+
+  testWidgets('preview part 5c', (tester) async {
+    const receipt = PurchaseReceipt(
+      itemId: 'itm-bought',
+      saveId: 'wsh-01',
+      name: 'Tan Leather Tote',
+      category: ClosetCategory.bags,
+      colorName: 'Tan',
+      colorHex: 0xFFB98C63,
+      asset: 'assets/images/save_leather_tote.png',
+      price: 1249000,
+      closetBefore: 42,
+      closetAfter: 43,
+      savesBefore: 3,
+      savesAfter: 2,
+      costPerWear: 1249000,
+    );
+
+    final key = await pumpApp(tester, '/wishlist/bought', extra: receipt);
+    await shoot(tester, key, 'wishlist-08d-bought');
+
+    await tester.tap(find.byKey(const ValueKey('bought-add-details')));
+    await settle(tester);
+    await shoot(tester, key, 'wishlist-08i-details');
   });
 }

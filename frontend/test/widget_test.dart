@@ -3,6 +3,8 @@ import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
 import 'package:fitin_app/features/home/presentation/widgets/wardrobe_summary.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,9 @@ Future<void> pumpApp(WidgetTester tester) async {
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
         closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        wishlistRepositoryProvider.overrideWithValue(
+          MemoryWishlistRepository(),
+        ),
       ],
       child: const FitInApp(),
     ),

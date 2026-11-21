@@ -5,6 +5,7 @@ import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/core/utils/money.dart';
+import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/home/domain/home_feed.dart';
 
 /// Ringkasan wishlist: jumlah save, total nilai, dan sebaran verdict.
@@ -35,12 +36,10 @@ class WishlistSummaryCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.asset(
-                  wishlist.topAsset,
+                child: SizedBox(
                   width: 44,
                   height: 44,
-                  fit: BoxFit.cover,
-                  cacheWidth: 132,
+                  child: ItemPhoto(source: wishlist.topAsset, cacheWidth: 132),
                 ),
               ),
               const SizedBox(width: 12),

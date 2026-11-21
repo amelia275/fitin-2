@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/home/data/home_repository.dart';
 import 'package:fitin_app/features/home/domain/home_feed.dart';
+import 'package:fitin_app/features/wishlist/application/wishlist_providers.dart';
 
 /// Ganti dengan implementasi HTTP pada part backend.
 final homeRepositoryProvider = Provider<HomeRepository>(
@@ -24,13 +25,24 @@ final homeFeedProvider = Provider<AsyncValue<HomeFeed>>((ref) {
 
   // Jangan tampilkan "closet kosong" saat data lokal belum selesai dibaca.
   if (ref.watch(closetLoadingProvider)) return const AsyncLoading();
+  if (ref.watch(wishlistLoadingProvider)) return const AsyncLoading();
 
   final stats = ref.watch(closetStatsProvider);
   final recent = ref.watch(recentClosetItemsProvider);
+  final saves = ref.watch(wishlistSavesProvider);
+  final wishlistStats = ref.watch(wishlistStatsProvider);
 
   return content.whenData(
     (feed) => feed.copyWith(
       stats: stats,
+      wishlist: WishlistSummary(
+        count: wishlistStats.count,
+        totalValue: wishlistStats.totalValue,
+        worthIt: wishlistStats.worthIt,
+        unchecked: wishlistStats.unchecked,
+        skip: wishlistStats.skip,
+        topAsset: saves.isEmpty ? '' : saves.first.asset,
+      ),
       recentItems: [
         for (final item in recent)
           RecentItem(name: item.name, asset: item.asset),

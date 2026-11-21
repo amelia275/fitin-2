@@ -279,5 +279,252 @@
     "placeholders": { "amount": { "type": "String" } }
   },
   "wearSubmit": "Log this wear",
-  "wearLogged": "Wear logged"
+  "wearLogged": "Wear logged",
+
+  "wishlistSupport": "{count, plural, =0{No saves} =1{1 save} other{{count} saves}} · {total} in mind",
+  "@wishlistSupport": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "String" }
+    }
+  },
+  "wishlistEmptySupport": "Nothing saved yet.",
+  "wishlistFilterAll": "All",
+  "wishlistFilterWorthIt": "Worth it",
+  "wishlistFilterUnchecked": "Unchecked",
+  "wishlistFilterSkip": "Skip",
+  "wishlistSectionSaves": "Your saves",
+  "wishlistSectionNewest": "Newest first",
+  "wishlistSectionSkipped": "Skipped",
+  "wishlistSectionWorthIt": "Worth it",
+  "wishlistSectionUnchecked": "Unchecked",
+  "wishlistSectionCount": "{count, plural, =0{0 saves} =1{1 save} other{{count} saves}}",
+  "@wishlistSectionCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistNote": "Every save is checked against the {count, plural, =1{1 piece} other{{count} pieces}} you own.",
+  "@wishlistNote": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistSaveSomething": "Save something",
+  "wishlistSaveSomethingDetail": "Paste a link or add a photo",
+  "wishlistEmptyTitle": "Nothing saved yet",
+  "wishlistEmptyBody": "Save a piece you're thinking about. We'll check it against the {count, plural, =1{1 piece} other{{count} pieces}} you already own.",
+  "@wishlistEmptyBody": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistEmptyCta": "Save your first piece",
+  "wishlistHowChecks": "How checks work",
+  "wishlistCheckPairs": "Pairs with pieces you already own",
+  "wishlistCheckDuplicates": "Flags near-duplicates before you buy",
+  "wishlistCheckCost": "Projects cost per wear before you commit",
+  "wishlistSaveComingSoon": "Saving from a link comes next.",
+  "wishlistAddedToCloset": "{name} is now in your closet.",
+  "@wishlistAddedToCloset": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistRemoved": "Save removed",
+  "wishlistVerdictWorthIt": "Worth it",
+  "wishlistVerdictUnchecked": "Unchecked",
+  "wishlistVerdictSkip": "Skip",
+  "wishlistVerdictKept": "Kept by you",
+  "wishlistMetaPairs": "{count, plural, =1{Pairs with 1 piece} other{Pairs with {count} pieces}}",
+  "@wishlistMetaPairs": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistMetaSimilar": "Similar to your {name}",
+  "@wishlistMetaSimilar": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistMetaUnchecked": "Not checked yet",
+  "wishlistMetaKept": "Kept by you",
+  "wishlistSavedToday": "saved today",
+  "wishlistSavedDaysAgo": "{count, plural, =1{saved 1 day ago} other{saved {count} days ago}}",
+  "@wishlistSavedDaysAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistSavedWeeksAgo": "{count, plural, =1{saved 1 week ago} other{saved {count} weeks ago}}",
+  "@wishlistSavedWeeksAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistSavedMonthsAgo": "{count, plural, =1{saved 1 month ago} other{saved {count} months ago}}",
+  "@wishlistSavedMonthsAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistDetailSupport": "{category} · {saved}",
+  "@wishlistDetailSupport": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "saved": { "type": "String" }
+    }
+  },
+  "wishlistWhyWorks": "Why it works",
+  "wishlistPairsHeadline": "Pairs with {count, plural, =1{1 piece} other{{count} pieces}} you own.",
+  "@wishlistPairsHeadline": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistPairsMore": "+{count} more",
+  "@wishlistPairsMore": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistClosestAge": "Closest match: {name}, {years, plural, =1{1 year old} other{{years} years old}}.",
+  "@wishlistClosestAge": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "years": { "type": "int" }
+    }
+  },
+  "wishlistClosestWorn": "Closest match: {name}, worn {count}×",
+  "@wishlistClosestWorn": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "wishlistCostPerWear": "Cost per wear",
+  "wishlistCostPerWearLabel": "per wear · {count, plural, =1{1 carry a week} other{{count} carries a week}}",
+  "@wishlistCostPerWearLabel": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistPriceOnce": "price once",
+  "wishlistRemoveSave": "Remove save",
+  "wishlistIBoughtIt": "I bought it",
+  "wishlistWhySkip": "Why it's a skip",
+  "wishlistSkipHeadline": "Same cut you already own.",
+  "wishlistSkipBody": "{name} sits in the same silhouette and colour family, so this pair adds no new look.",
+  "@wishlistSkipBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistInstead": "Instead of buying",
+  "wishlistInsteadHeadline": "{count, plural, =1{1 pairing you own} other{{count} pairings you own}}",
+  "@wishlistInsteadHeadline": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistInsteadBody": "Try these before you buy.",
+  "wishlistKeepAnyway": "Keep it anyway",
+  "wishlistWhyFlagged": "Why we flagged it",
+  "wishlistWhatHappensNow": "What happens now",
+  "wishlistKeptHeadline": "It stays in your wishlist.",
+  "wishlistKeptBody": "It won't be flagged as a skip again. Remove it whenever you like.",
+  "wishlistWhyUnchecked": "Why it's unchecked",
+  "wishlistUncheckedHeadline": "Not enough to call it yet.",
+  "wishlistUncheckedBody": "Add a price or check it again once your closet has more to compare.",
+  "wishlistRemoveTitle": "Remove this save?",
+  "wishlistRemoveBody": "{name} leaves your wishlist. It won't be added to your closet.",
+  "@wishlistRemoveBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistNotFoundTitle": "This save is gone",
+  "wishlistNotFoundBody": "It may have been removed or bought already.",
+  "wishlistBackToWishlist": "Back to wishlist",
+  "wishlistLoading": "Loading your wishlist…",
+
+  "wishlistSaveTitle": "Save something",
+  "wishlistSaveSupport": "Paste a link and we'll check it for you.",
+  "wishlistLabelLink": "Link",
+  "wishlistLinkHint": "shop.example.com/rose-pleated",
+  "wishlistLinkError": "Enter a valid website link (e.g. shop.example.com)",
+  "wishlistPhotoOrLinkError": "Paste a link or add a screenshot",
+  "wishlistDividerOr": "OR",
+  "wishlistDropTitle": "Add a screenshot",
+  "wishlistDropDetail": "Drag a photo here, or tap to browse",
+  "wishlistDropChange": "Change screenshot",
+  "wishlistLabelItemName": "Item name",
+  "wishlistNameHint": "e.g. Rose Pleated Trousers",
+  "wishlistNameError": "Item name is required",
+  "wishlistLabelPriceOptional": "Price (optional)",
+  "wishlistCheckNote": "We'll check pairs, duplicates and cost per wear.",
+  "wishlistCheckCta": "Check this save",
+  "wishlistCheckedJustNow": "Checked just now · {category}",
+  "@wishlistCheckedJustNow": {
+    "placeholders": { "category": { "type": "String" } }
+  },
+  "wishlistCheckSkipHeadline": "You already own this cut.",
+  "wishlistCheckSkipBody": "{name} sits in the same silhouette and colour family. This pair would add no new look to your {count, plural, =1{1 piece} other{{count} pieces}}.",
+  "@wishlistCheckSkipBody": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "wishlistCheckWorthItHeadline": "This earns its place.",
+  "wishlistCheckWorthItBody": "Pairs well with what you own and stays under your average cost per wear.",
+  "wishlistCheckUncheckedHeadline": "Not enough data yet.",
+  "wishlistCheckUncheckedBody": "Add a price or compare with more pieces once your closet grows.",
+  "wishlistTheEvidence": "The evidence",
+  "wishlistEvidencePairs": "Pairs with {count, plural, =1{1 piece} other{{count} pieces}} you own",
+  "@wishlistEvidencePairs": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistEvidenceDuplicate": "Near-duplicate of {name}, worn {count}×",
+  "@wishlistEvidenceDuplicate": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "wishlistEvidenceNoDuplicate": "No near-duplicates found in your closet",
+  "wishlistEvidenceCost": "Rp {amount} per wear if worn {wears}× a year",
+  "@wishlistEvidenceCost": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "wears": { "type": "int" }
+    }
+  },
+  "wishlistResultSaveNote": "Saving keeps it on your wishlist — nothing moves to your closet yet.",
+  "wishlistDontSave": "Don't save",
+  "wishlistSaveAnyway": "Save anyway",
+  "wishlistSaveSavedToast": "Saved to your wishlist",
+
+  "wishlistBoughtDone": "Done",
+  "wishlistBoughtTitle": "Added to your closet",
+  "wishlistBoughtSupportWithPrice": "{name} · {price}",
+  "@wishlistBoughtSupportWithPrice": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "wishlistBoughtSupportNoPrice": "{name}",
+  "@wishlistBoughtSupportNoPrice": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistBoughtMeta": "{category} · {status}",
+  "@wishlistBoughtMeta": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  },
+  "wishlistBoughtCloset": "Closet",
+  "wishlistBoughtWishlist": "Wishlist",
+  "wishlistBoughtCostPerWear": "Cost per wear",
+  "wishlistBoughtItems": "{before} → {after} items",
+  "@wishlistBoughtItems": {
+    "placeholders": {
+      "before": { "type": "int" },
+      "after": { "type": "int" }
+    }
+  },
+  "wishlistBoughtSaves": "{before} → {after} saves",
+  "@wishlistBoughtSaves": {
+    "placeholders": {
+      "before": { "type": "int" },
+      "after": { "type": "int" }
+    }
+  },
+  "wishlistBoughtCpwStart": "starts at {price}",
+  "@wishlistBoughtCpwStart": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "wishlistBoughtNote": "Add the details once and matches, cost per wear and Insights all work.",
+  "wishlistBoughtAddDetails": "Add details",
+
+  "wishlistDetailsTitle": "Add details",
+  "wishlistDetailsSupport": "One last step so matches and Insights work.",
+  "wishlistDetailsChangePhoto": "Change photo",
+  "wishlistDetailsCategory": "Category",
+  "wishlistDetailsChange": "Change",
+  "wishlistDetailsColourFix": "Not right?",
+  "wishlistDetailsPrice": "Purchase price (optional)"
 }

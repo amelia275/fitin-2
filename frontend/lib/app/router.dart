@@ -9,6 +9,12 @@ import 'package:fitin_app/features/home/presentation/home_screen.dart';
 import 'package:fitin_app/features/insights/presentation/insights_screen.dart';
 import 'package:fitin_app/features/shell/presentation/app_shell.dart';
 import 'package:fitin_app/features/stylist/presentation/stylist_screen.dart';
+import 'package:fitin_app/features/wishlist/application/purchase_receipt.dart';
+import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
+import 'package:fitin_app/features/wishlist/presentation/bought_details_screen.dart';
+import 'package:fitin_app/features/wishlist/presentation/bought_screen.dart';
+import 'package:fitin_app/features/wishlist/presentation/save_item_screen.dart';
+import 'package:fitin_app/features/wishlist/presentation/wishlist_detail_screen.dart';
 import 'package:fitin_app/features/wishlist/presentation/wishlist_screen.dart';
 
 /// Membuat router baru. Dibuat per-instance (bukan singleton global) supaya
@@ -16,9 +22,13 @@ import 'package:fitin_app/features/wishlist/presentation/wishlist_screen.dart';
 ///
 /// Layar fitur (detail, sheet, alur tambah item) ditambahkan ke branch
 /// masing-masing pada part berikutnya.
-GoRouter createAppRouter({String initialLocation = '/home'}) {
+GoRouter createAppRouter({
+  String initialLocation = '/home',
+  Object? initialExtra,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    initialExtra: initialExtra,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -52,7 +62,14 @@ GoRouter createAppRouter({String initialLocation = '/home'}) {
             routes: [
               GoRoute(
                 path: '/wishlist',
-                builder: (context, state) => const WishlistScreen(),
+                builder: (context, state) {
+                  final raw = state.uri.queryParameters['filter'];
+                  final filter = WishlistFilter.values.firstWhere(
+                    (value) => value.name == raw,
+                    orElse: () => WishlistFilter.all,
+                  );
+                  return WishlistScreen(initialFilter: filter);
+                },
               ),
             ],
           ),
@@ -86,6 +103,25 @@ GoRouter createAppRouter({String initialLocation = '/home'}) {
         path: '/closet/item/:id/wear',
         builder: (context, state) =>
             LogWearScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/wishlist/new',
+        builder: (context, state) => const SaveItemScreen(),
+      ),
+      GoRoute(
+        path: '/wishlist/bought',
+        builder: (context, state) =>
+            BoughtScreen(receipt: state.extra as PurchaseReceipt?),
+      ),
+      GoRoute(
+        path: '/wishlist/bought/details',
+        builder: (context, state) =>
+            BoughtDetailsScreen(receipt: state.extra as PurchaseReceipt?),
+      ),
+      GoRoute(
+        path: '/wishlist/:id',
+        builder: (context, state) =>
+            WishlistDetailScreen(saveId: state.pathParameters['id']!),
       ),
     ],
   );

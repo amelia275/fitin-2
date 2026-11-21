@@ -54,6 +54,49 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Hapus sheet tambah lama | `closet_sheets.dart` (form tambah cepat Part 3) dihapus | sudah digantikan alur 03→11→04 |
 | Tool preview | `test/preview_test.dart` merender PNG ke `docs/preview/` memakai font asli | memeriksa hasil tanpa emulator |
 
+## Part 5a — Wishlist daftar & detail (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Sumber wishlist | `wishlistProvider` (`AsyncNotifier`) + penyimpanan lokal `wishlist.saves` v1; seed 3 save ditulis **sekali** | sama seperti closet: keep/hapus/beli harus bertahan setelah app ditutup |
+| Seed | Tote Rp 1.249.000 (worth it), Rose Pleated Trousers Rp 649.000 (skip), Cream Linen Blazer Rp 549.000 (unchecked) = Rp 2.447.000 | angka D1; komposisi 1 worth it · 1 skip · 1 unchecked |
+| Home | `WishlistSummary` dihitung dari `wishlistProvider`, bukan mock | Home & 08 selalu sama; hapus/beli langsung mengubah kartu Home |
+| Verdict | enum `WishlistVerdict` + flag `keptAnyway`; pill `KEPT BY YOU` menimpa `SKIP` | PRD §8.3: verdict tidak berubah, tapi save tidak ditandai skip lagi |
+| Filter Skip | Kartu `WHY IT'S A SKIP` muncul di bawah grid; save yang sudah kept memakai label `WHY WE FLAGGED IT` | R-6.11; kept tetap muncul karena verdict masih skip |
+| Proyeksi CPW | Disimpan di save (`projectedCostPerWear`, `carriesPerWeek`) dari server; seed memakai Rp 6.000 / 4 carries | PRD §8.3 poin 6: server mengirim angka siap tampil, jadi pembulatan klien tidak berbeda dengan Figma |
+| Detail unchecked | Tidak ada frame di Figma; dipakai kartu `WHY IT'S UNCHECKED` dengan copy netral | kartu unchecked tetap bisa dibuka tanpa membuat layar baru |
+| `I bought it` | Aksi sementara: item masuk closet dengan status Ready + save dihapus + snackbar | Part 5c akan menggantinya dengan 08d/08i (ringkasan 42→43 + form detail) |
+| `Save something` | Menampilkan snackbar "Saving from a link comes next." | alur 08g/08h dikerjakan di Part 5b |
+| Foto pairing | Memakai 3 aset closet yang tersedia; thumb closest match memakai foto save | Figma memakai foto berbeda, asetnya belum diekspor |
+| Route | `/wishlist` (filter lewat `?filter=`) dan `/wishlist/:id` di luar shell | detail memakai seluruh tinggi layar seperti 08a/08f/08j |
+
+## Part 5b — Simpan dari link/foto & hasil cek (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Route | Satu route `/wishlist/new` dengan dua langkah internal (08g form → 08h hasil) | sama seperti `/closet/add`: isian tidak hilang saat user menekan kembali |
+| Validasi | Link wajib http(s) & host mengandung titik; link **atau** foto wajib; nama wajib; harga opsional | AC R-6.2: link tidak valid → error inline, tidak membuat save |
+| Checker | `WishlistChecker` berupa provider lokal; kategori & warna ditebak dari nama; duplikat dari kategori+warna+token; pairing dari item kategori lain; CPW = `price / projected_wears_per_year` (baseline PRD §8.3) | placeholder untuk D6/server; antarmuka bisa diganti tanpa mengubah UI |
+| Muat closet | Checker menunggu `closetProvider.future` sebelum membandingkan | 08g bisa dibuka langsung tanpa mengunjungi tab Closet; tanpa ini jumlah pairing salah (0) |
+| Verdict | skip bila duplikat; worth it bila pairing ≥ 3 & harga ada; selainnya unchecked | PRD §8.3 butir 4 |
+| `Save anyway` | Menyimpan verdict hasil cek; bila skip → `keptAnyway = true` | R-6.3: status kept, verdict tidak diubah |
+| Foto | `PhotoPicker` (kamera/galeri) dipakai ulang; tanpa foto dipakai aset fallback per kategori | 08h tetap punya gambar walau save berasal dari link saja |
+| Copy hasil | Headline + body + 3 baris THE EVIDENCE disusun di UI dari data hasil cek (l10n EN/ID) | server nanti mengirim teks siap tampil, tapi klien perlu fallback deterministik untuk demo |
+| Angka bukti | `worn 8×` mengikuti data closet nyata (Figma menulis 7×) | keputusan Part 3: angka mengikuti kondisi aplikasi, bukan mock |
+
+## Part 5c — Pembelian: 08d ringkasan & 08i detail (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| `I bought it` | Sekarang commit pembelian (item masuk closet Ready, save dihapus) lalu membuka 08d | R-6.7 & AC: setelah selesai item muncul di Closet dan save berkurang 1 |
+| Ringkasan | `PurchaseReceipt` dikirim lewat `extra` route, berisi angka sebelum/sesudah serta harga | save sudah dihapus saat 08d tampil, jadi tidak bisa dipakai sebagai sumber angka |
+| `Cost per wear starts at` | Memakai harga beli penuh, bukan proyeksi CPW | PRD R-6.7 menulis `starts at Rp 1.249.000` |
+| Route | `/wishlist/bought` (08d) dan `/wishlist/bought/details` (08i) di luar shell | keduanya memakai seluruh layar seperti Figma |
+| 08i | Form memakai ulang komponen 04 (`ItemFormField`, `AvailabilityChip`, `showAdjustColourSheet`, `PhotoPicker`) | 08i adalah variasi 04 dengan header & breadcrumb wishlist |
+| Category `CHANGE` | Toggle untuk menampilkan semua chip kategori | Figma hanya menampilkan chip terpilih + tautan `CHANGE` |
+| Simpan detail | `closetProvider.notifier.replace(item)` lalu ke Closet dengan snackbar `Changes saved` | atribut yang diperbarui langsung dipakai pencocokan & Insights |
+| Angka | 42 → 43 dan 3 → 2 berasal dari state nyata saat tombol ditekan | Part 3: angka mengikuti aplikasi, bukan konstanta |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).
@@ -65,3 +108,5 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 7. 05b: hapus baris weather `AUTO`.
 8. 03: tambahkan state "foto sudah dipilih" (foto + `Change photo`, `Continue` aktif).
 9. 04: label availability `Ready` (bukan `Ready to wear`); 05/05a tetap memakai label panjang.
+10. 08: tambahkan detail untuk save `unchecked` (belum ada frame); implementasi memakai kartu `WHY IT'S UNCHECKED`.
+11. 08: sediakan aset foto pairing & closest match terpisah dari foto save.

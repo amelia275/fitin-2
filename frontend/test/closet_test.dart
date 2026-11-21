@@ -11,6 +11,9 @@ import 'package:fitin_app/features/closet/data/closet_store.dart';
 import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
+import 'package:fitin_app/features/wishlist/application/wishlist_providers.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -53,10 +56,12 @@ Future<ProviderContainer> _container({ClosetRepository? repository}) async {
       closetRepositoryProvider.overrideWithValue(
         repository ?? MemoryClosetRepository(),
       ),
+      wishlistRepositoryProvider.overrideWithValue(MemoryWishlistRepository()),
     ],
   );
   addTearDown(container.dispose);
   await container.read(closetProvider.future);
+  await container.read(wishlistProvider.future);
   return container;
 }
 
@@ -76,6 +81,9 @@ Future<void> pumpCloset(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
         closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        wishlistRepositoryProvider.overrideWithValue(
+          MemoryWishlistRepository(),
+        ),
         wearLogRepositoryProvider.overrideWithValue(MemoryWearLogRepository()),
         photoPickerProvider.overrideWithValue(_FakePhotoPicker()),
         photoCropperProvider.overrideWithValue(_FakePhotoCropper()),
@@ -615,6 +623,9 @@ void main() {
           overrides: [
             heroAutoAdvanceProvider.overrideWithValue(false),
             closetProvider.overrideWith(_EmptyCloset.new),
+            wishlistRepositoryProvider.overrideWithValue(
+              MemoryWishlistRepository(),
+            ),
           ],
           child: const FitInApp(),
         ),

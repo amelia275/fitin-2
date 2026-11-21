@@ -318,5 +318,252 @@
     "placeholders": { "amount": { "type": "String" } }
   },
   "wearSubmit": "Catat pemakaian",
-  "wearLogged": "Pemakaian tercatat"
+  "wearLogged": "Pemakaian tercatat",
+
+  "wishlistSupport": "{count, plural, =0{Belum ada save} =1{1 save} other{{count} save}} · {total} dalam rencana",
+  "@wishlistSupport": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "String" }
+    }
+  },
+  "wishlistEmptySupport": "Belum ada yang disimpan.",
+  "wishlistFilterAll": "Semua",
+  "wishlistFilterWorthIt": "Worth it",
+  "wishlistFilterUnchecked": "Belum dicek",
+  "wishlistFilterSkip": "Skip",
+  "wishlistSectionSaves": "Save Anda",
+  "wishlistSectionNewest": "Terbaru dulu",
+  "wishlistSectionSkipped": "Di-skip",
+  "wishlistSectionWorthIt": "Worth it",
+  "wishlistSectionUnchecked": "Belum dicek",
+  "wishlistSectionCount": "{count, plural, =0{0 save} =1{1 save} other{{count} save}}",
+  "@wishlistSectionCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistNote": "Setiap save dicek terhadap {count, plural, =1{1 item} other{{count} item}} yang Anda miliki.",
+  "@wishlistNote": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistSaveSomething": "Simpan sesuatu",
+  "wishlistSaveSomethingDetail": "Tempel tautan atau tambah foto",
+  "wishlistEmptyTitle": "Belum ada yang disimpan",
+  "wishlistEmptyBody": "Simpan item yang sedang Anda pertimbangkan. Kami akan mengeceknya terhadap {count, plural, =1{1 item} other{{count} item}} yang sudah Anda miliki.",
+  "@wishlistEmptyBody": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistEmptyCta": "Simpan item pertama",
+  "wishlistHowChecks": "Cara pengecekan",
+  "wishlistCheckPairs": "Cocok dengan item yang sudah Anda miliki",
+  "wishlistCheckDuplicates": "Menandai item yang hampir sama sebelum membeli",
+  "wishlistCheckCost": "Memproyeksikan biaya per pakai sebelum membeli",
+  "wishlistSaveComingSoon": "Alur simpan dari tautan menyusul.",
+  "wishlistAddedToCloset": "{name} sekarang ada di closet Anda.",
+  "@wishlistAddedToCloset": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistRemoved": "Save dihapus",
+  "wishlistVerdictWorthIt": "Worth it",
+  "wishlistVerdictUnchecked": "Belum dicek",
+  "wishlistVerdictSkip": "Skip",
+  "wishlistVerdictKept": "Disimpan oleh Anda",
+  "wishlistMetaPairs": "{count, plural, =1{Cocok dengan 1 item} other{Cocok dengan {count} item}}",
+  "@wishlistMetaPairs": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistMetaSimilar": "Mirip dengan {name} Anda",
+  "@wishlistMetaSimilar": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistMetaUnchecked": "Belum dicek",
+  "wishlistMetaKept": "Disimpan oleh Anda",
+  "wishlistSavedToday": "disimpan hari ini",
+  "wishlistSavedDaysAgo": "{count, plural, =1{disimpan 1 hari lalu} other{disimpan {count} hari lalu}}",
+  "@wishlistSavedDaysAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistSavedWeeksAgo": "{count, plural, =1{disimpan 1 minggu lalu} other{disimpan {count} minggu lalu}}",
+  "@wishlistSavedWeeksAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistSavedMonthsAgo": "{count, plural, =1{disimpan 1 bulan lalu} other{disimpan {count} bulan lalu}}",
+  "@wishlistSavedMonthsAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistDetailSupport": "{category} · {saved}",
+  "@wishlistDetailSupport": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "saved": { "type": "String" }
+    }
+  },
+  "wishlistWhyWorks": "Kenapa cocok",
+  "wishlistPairsHeadline": "Cocok dengan {count, plural, =1{1 item} other{{count} item}} milik Anda.",
+  "@wishlistPairsHeadline": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistPairsMore": "+{count} lagi",
+  "@wishlistPairsMore": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistClosestAge": "Paling mirip: {name}, {years, plural, =1{1 tahun} other{{years} tahun}}.",
+  "@wishlistClosestAge": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "years": { "type": "int" }
+    }
+  },
+  "wishlistClosestWorn": "Paling mirip: {name}, dipakai {count}×",
+  "@wishlistClosestWorn": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "wishlistCostPerWear": "Biaya per pakai",
+  "wishlistCostPerWearLabel": "per pakai · {count, plural, =1{1 kali seminggu} other{{count} kali seminggu}}",
+  "@wishlistCostPerWearLabel": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistPriceOnce": "harga sekali",
+  "wishlistRemoveSave": "Hapus save",
+  "wishlistIBoughtIt": "Saya beli",
+  "wishlistWhySkip": "Kenapa di-skip",
+  "wishlistSkipHeadline": "Potongan yang sama sudah Anda miliki.",
+  "wishlistSkipBody": "{name} berada di siluet dan keluarga warna yang sama, jadi pasangan ini tidak menambah tampilan baru.",
+  "@wishlistSkipBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistInstead": "Alternatif yang sudah Anda miliki",
+  "wishlistInsteadHeadline": "{count, plural, =1{1 paduan milik Anda} other{{count} paduan milik Anda}}",
+  "@wishlistInsteadHeadline": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistInsteadBody": "Coba ini sebelum membeli.",
+  "wishlistKeepAnyway": "Tetap simpan",
+  "wishlistWhyFlagged": "Kenapa kami menandai",
+  "wishlistWhatHappensNow": "Yang terjadi sekarang",
+  "wishlistKeptHeadline": "Item ini tetap di wishlist Anda.",
+  "wishlistKeptBody": "Item ini tidak akan ditandai skip lagi. Hapus kapan saja.",
+  "wishlistWhyUnchecked": "Kenapa belum dicek",
+  "wishlistUncheckedHeadline": "Belum cukup untuk memutuskan.",
+  "wishlistUncheckedBody": "Tambahkan harga atau cek lagi saat closet Anda punya lebih banyak pembanding.",
+  "wishlistRemoveTitle": "Hapus save ini?",
+  "wishlistRemoveBody": "{name} keluar dari wishlist Anda. Item ini tidak akan ditambahkan ke closet.",
+  "@wishlistRemoveBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistNotFoundTitle": "Save ini sudah tidak ada",
+  "wishlistNotFoundBody": "Mungkin sudah dihapus atau dibeli.",
+  "wishlistBackToWishlist": "Kembali ke wishlist",
+  "wishlistLoading": "Memuat wishlist Anda…",
+
+  "wishlistSaveTitle": "Simpan sesuatu",
+  "wishlistSaveSupport": "Tempel tautan dan kami akan mengeceknya untuk Anda.",
+  "wishlistLabelLink": "Tautan",
+  "wishlistLinkHint": "shop.example.com/rose-pleated",
+  "wishlistLinkError": "Masukkan tautan situs yang valid (mis. shop.example.com)",
+  "wishlistPhotoOrLinkError": "Tempel tautan atau tambah foto",
+  "wishlistDividerOr": "ATAU",
+  "wishlistDropTitle": "Tambah foto / tangkapan layar",
+  "wishlistDropDetail": "Ketuk untuk mengambil foto atau pilih dari galeri",
+  "wishlistDropChange": "Ganti foto",
+  "wishlistLabelItemName": "Nama item",
+  "wishlistNameHint": "mis. Rose Pleated Trousers",
+  "wishlistNameError": "Nama item wajib diisi",
+  "wishlistLabelPriceOptional": "Harga (opsional)",
+  "wishlistCheckNote": "Kami akan mengecek paduan, duplikat, dan biaya per pakai.",
+  "wishlistCheckCta": "Cek save ini",
+  "wishlistCheckedJustNow": "Baru saja dicek · {category}",
+  "@wishlistCheckedJustNow": {
+    "placeholders": { "category": { "type": "String" } }
+  },
+  "wishlistCheckSkipHeadline": "Potongan yang sama sudah Anda miliki.",
+  "wishlistCheckSkipBody": "{name} berada di siluet dan keluarga warna yang sama. Pasangan ini tidak menambah tampilan baru pada {count, plural, =1{1 item} other{{count} item}} milik Anda.",
+  "@wishlistCheckSkipBody": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "wishlistCheckWorthItHeadline": "Item ini layak disimpan.",
+  "wishlistCheckWorthItBody": "Cocok dengan koleksi Anda dan biaya per pakainya terjangkau.",
+  "wishlistCheckUncheckedHeadline": "Belum cukup data.",
+  "wishlistCheckUncheckedBody": "Tambahkan harga atau bandingkan dengan lebih banyak item saat closet berkembang.",
+  "wishlistTheEvidence": "Bukti pengecekan",
+  "wishlistEvidencePairs": "Cocok dengan {count, plural, =1{1 item} other{{count} item}} milik Anda",
+  "@wishlistEvidencePairs": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "wishlistEvidenceDuplicate": "Hampir sama dengan {name}, dipakai {count}×",
+  "@wishlistEvidenceDuplicate": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "wishlistEvidenceNoDuplicate": "Tidak ada item serupa di closet Anda",
+  "wishlistEvidenceCost": "Rp {amount} per pakai bila dipakai {wears}× setahun",
+  "@wishlistEvidenceCost": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "wears": { "type": "int" }
+    }
+  },
+  "wishlistResultSaveNote": "Menyimpan tetap menaruhnya di wishlist Anda — belum ada yang masuk ke closet.",
+  "wishlistDontSave": "Jangan simpan",
+  "wishlistSaveAnyway": "Tetap simpan",
+  "wishlistSaveSavedToast": "Disimpan ke wishlist Anda",
+
+  "wishlistBoughtDone": "Selesai",
+  "wishlistBoughtTitle": "Ditambahkan ke closet",
+  "wishlistBoughtSupportWithPrice": "{name} · {price}",
+  "@wishlistBoughtSupportWithPrice": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "wishlistBoughtSupportNoPrice": "{name}",
+  "@wishlistBoughtSupportNoPrice": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "wishlistBoughtMeta": "{category} · {status}",
+  "@wishlistBoughtMeta": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  },
+  "wishlistBoughtCloset": "Closet",
+  "wishlistBoughtWishlist": "Wishlist",
+  "wishlistBoughtCostPerWear": "Biaya per pakai",
+  "wishlistBoughtItems": "{before} → {after} item",
+  "@wishlistBoughtItems": {
+    "placeholders": {
+      "before": { "type": "int" },
+      "after": { "type": "int" }
+    }
+  },
+  "wishlistBoughtSaves": "{before} → {after} save",
+  "@wishlistBoughtSaves": {
+    "placeholders": {
+      "before": { "type": "int" },
+      "after": { "type": "int" }
+    }
+  },
+  "wishlistBoughtCpwStart": "mulai dari {price}",
+  "@wishlistBoughtCpwStart": {
+    "placeholders": { "price": { "type": "String" } }
+  },
+  "wishlistBoughtNote": "Tambahkan detail sekali saja agar pencocokan, biaya per pakai, dan Insight ikut berfungsi.",
+  "wishlistBoughtAddDetails": "Tambah detail",
+
+  "wishlistDetailsTitle": "Tambah detail",
+  "wishlistDetailsSupport": "Satu langkah terakhir agar pencocokan dan Insight bekerja.",
+  "wishlistDetailsChangePhoto": "Ganti foto",
+  "wishlistDetailsCategory": "Kategori",
+  "wishlistDetailsChange": "Ubah",
+  "wishlistDetailsColourFix": "Belah tepat?",
+  "wishlistDetailsPrice": "Harga beli (opsional)"
 }
