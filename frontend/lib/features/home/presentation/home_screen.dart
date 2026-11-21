@@ -74,7 +74,10 @@ class _HomeContent extends StatelessWidget {
       children: [
         Padding(
           padding: _side,
-          child: HomeHeader(initial: _initial(feed.userName)),
+          child: HomeHeader(
+            initial: _initial(feed.userName),
+            onAvatarTap: () => context.go('/profile'),
+          ),
         ),
         const SizedBox(height: 10),
         Padding(
@@ -269,7 +272,10 @@ class _HomeEmpty extends StatelessWidget {
         AppSpace.contentBottomInset,
       ),
       children: [
-        HomeHeader(initial: homeInitial(feed.userName)),
+        HomeHeader(
+          initial: homeInitial(feed.userName),
+          onAvatarTap: () => context.go('/profile'),
+        ),
         const SizedBox(height: 10),
         Text(
           greeting,

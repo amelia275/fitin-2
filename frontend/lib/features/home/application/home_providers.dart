@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/home/data/home_repository.dart';
 import 'package:fitin_app/features/home/domain/home_feed.dart';
+import 'package:fitin_app/features/profile/application/profile_providers.dart';
 import 'package:fitin_app/features/wishlist/application/wishlist_providers.dart';
 
 /// Ganti dengan implementasi HTTP pada part backend.
@@ -31,9 +32,13 @@ final homeFeedProvider = Provider<AsyncValue<HomeFeed>>((ref) {
   final recent = ref.watch(recentClosetItemsProvider);
   final saves = ref.watch(wishlistSavesProvider);
   final wishlistStats = ref.watch(wishlistStatsProvider);
+  final profileName = ref.watch(profileProvider).value?.name;
 
   return content.whenData(
     (feed) => feed.copyWith(
+      userName: profileName == null
+          ? feed.userName
+          : profileName.split(' ').first,
       stats: stats,
       wishlist: WishlistSummary(
         count: wishlistStats.count,

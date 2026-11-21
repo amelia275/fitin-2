@@ -7,6 +7,7 @@ import 'package:fitin_app/features/closet/presentation/item_edit_screen.dart';
 import 'package:fitin_app/features/closet/presentation/log_wear_screen.dart';
 import 'package:fitin_app/features/home/presentation/home_screen.dart';
 import 'package:fitin_app/features/insights/presentation/insights_screen.dart';
+import 'package:fitin_app/features/profile/presentation/profile_screen.dart';
 import 'package:fitin_app/features/shell/presentation/app_shell.dart';
 import 'package:fitin_app/features/stylist/domain/stylist_brief.dart';
 import 'package:fitin_app/features/stylist/presentation/stylist_screen.dart';
@@ -105,6 +106,10 @@ GoRouter createAppRouter({
         path: '/closet/item/:id/wear',
         builder: (context, state) =>
             LogWearScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/stylist/session',

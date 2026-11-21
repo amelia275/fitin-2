@@ -11,6 +11,25 @@ String formatWeekdayDayMonth(DateTime date, {String locale = 'en'}) =>
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
+/// `Mar 2025` untuk copy `Member since Mar 2025`.
+const _englishMonths = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+String formatMonthYear(DateTime date) =>
+    '${_englishMonths[date.month - 1]} ${date.year}';
+
 /// Nama bulan sebelumnya untuk copy `+6 vs Sept`.
 /// `Sept` sengaja dipakai (bukan `Sep`) mengikuti Figma.
 String previousMonthName(DateTime now, {String locale = 'en'}) {

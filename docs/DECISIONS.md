@@ -126,6 +126,19 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Ready < 3 | State khusus `Wash N pieces first` + CTA Closet | R-5.8; belum ada frame Figma untuk state ini |
 | Route | `/stylist/session` (06a → 07 → 07a) di luar shell dengan brief lewat `extra` | seluruh alur memakai layar penuh |
 
+## Part 8 — Profile 12 (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Route | `/profile` di luar shell; tombol HOME mengembalikan ke Home | Figma 12 memakai seluruh layar dengan breadcrumb HOME |
+| Sumber profil | `ProfileNotifier` + `profile.user` v1 di shared_preferences; Memory variant di test | nama/email/preferensi harus bertahan setelah app ditutup |
+| Statistik | 42 items dari `closetProvider`, 86 wears dari `insightsProvider`, 3 saves dari `wishlistProvider` | tidak ada angka hardcode; konsisten dengan Parts 3/6/5a |
+| Home | Sapaan memakai nama depan dari profil; avatar → `/profile` | edit nama di 12 langsung terlihat di Home |
+| Edit & password | Sheet sederhana (tidak ada frame Figma); password hanya divalidasi, tidak disimpan plaintext | R-1.3; implementasi server menyusul bersama auth |
+| Preferensi | Notifications & Size tersimpan lokal; Currency `IDR` read-only | R-1.4/R-1.5; Size dipakai stylist setelah backend hadir |
+| Sign out | Konfirmasi + kembali ke Home; belum menghapus token karena auth belum ada | R-1.6 baru bisa penuh setelah Part auth |
+| Delete account | Konfirmasi ketik `DELETE`, lalu `ProfileCleanup.clearAll()` menghapus semua prefs & folder `closet_photos/` | R-1.6; `ProfileCleanup` bisa dioverride di test |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

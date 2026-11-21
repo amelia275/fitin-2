@@ -258,6 +258,19 @@ void main() {
     await shoot(tester, key, 'wishlist-08h-result');
   });
 
+  testWidgets('preview part 8', (tester) async {
+    final now = DateTime(2026, 11, 28);
+    final items = seedCloset(now: now);
+    final key = await pumpApp(
+      tester,
+      '/profile',
+      wearLogRepository: MemoryWearLogRepository(seedWearLogs(now, items)),
+      insightsNow: now,
+    );
+    await settle(tester);
+    await shoot(tester, key, 'profile-12-account');
+  });
+
   testWidgets('preview part 7', (tester) async {
     final key = await pumpApp(tester, '/stylist');
     await shoot(tester, key, 'stylist-06-brief');
