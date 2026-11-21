@@ -213,6 +213,22 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                   ),
                 ],
               ),
+              if (item.status != ItemStatus.ready) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: SecondaryButton(
+                    key: const ValueKey('item-mark-washed'),
+                    label: l.itemMarkWashed,
+                    expanded: false,
+                    height: 44,
+                    background: AppColors.white,
+                    foreground: AppColors.ink4,
+                    onPressed: () =>
+                        context.push('/closet/item/${item.id}/wash'),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

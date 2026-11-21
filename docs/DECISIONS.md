@@ -139,6 +139,26 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Sign out | Konfirmasi + kembali ke Home; belum menghapus token karena auth belum ada | R-1.6 baru bisa penuh setelah Part auth |
 | Delete account | Konfirmasi ketik `DELETE`, lalu `ProfileCleanup.clearAll()` menghapus semua prefs & folder `closet_photos/` | R-1.6; `ProfileCleanup` bisa dioverride di test |
 
+## Part 9 — Auth & onboarding (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Sesi | `AuthSession` lokal di `auth.session`; demo default **signed in + onboarding selesai** | 35 layar harus bisa langsung dibuka; sign out akan mengubah flag & router mengalihkan ke `/auth` |
+| Router | `redirect` memakai `WidgetRef` dari `FitInApp` (ConsumerStatefulWidget) | tanpa ini sesi logout tidak langsung mengunci halaman |
+| Alur | Satu route `/auth` dengan 4 langkah internal (masuk, daftar, lupa sandi, terkirim) | state isian tidak hilang saat berpindah langkah |
+| Sosial | Tombol Google/Apple menyimpan sesi lokal; Apple menawarkan email relay `@privaterelay.appleid.com` | placeholder untuk `google_sign_in` / `sign_in_with_apple` (R-1.8/R-1.9) |
+| Onboarding | 3 slide di `/onboarding`, CTA `Get started` menandai selesai | tidak ada frame Figma; dibuat dengan token & aset yang ada |
+| Profil | Nama/email hasil auth disalin ke `profileProvider` setelah `future` selesai | mencegah update ditimpa `build()` yang masih berjalan |
+
+## Part 10 — Cuci, notifikasi & offline (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Mark as washed | Route `/closet/item/:id/wash`; tombol muncul di 05 hanya bila status bukan Ready | R-4.8; belum ada frame Figma, memakai pola sheet 05c/08c |
+| Notifikasi | `/settings/notifications` dengan 3 switch + flag pratinjau offline, disimpan lokal | R-1.4; belum ada frame & push server |
+| Profile | Label `Notifications` sekarang membuka halaman pengaturan, toggle tetap tersedia | akses cepat + pengaturan lengkap |
+| Offline | `OfflineBanner` di `AppShell` memakai `isOfflineProvider` (default online) | R-2.5; flag bisa dinyalakan dari pengaturan untuk pratinjau |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

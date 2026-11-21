@@ -8,6 +8,7 @@ import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/core/utils/dates.dart';
 import 'package:fitin_app/core/widgets/app_chip.dart';
+import 'package:fitin_app/features/auth/application/auth_providers.dart';
 import 'package:fitin_app/core/widgets/primary_button.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/insights/application/insights_providers.dart';
@@ -102,8 +103,8 @@ class ProfileScreen extends ConsumerWidget {
     );
     if (confirm != true || !context.mounted) return;
 
-    // Auth belum diimplementasikan: sesi lokal saja yang diakhiri.
-    context.go('/home');
+    ref.read(authProvider.notifier).signOut();
+    context.go('/auth');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l.profileSignedOut)));
@@ -124,7 +125,8 @@ class ProfileScreen extends ConsumerWidget {
     await ref.read(profileCleanupProvider).clearAll();
     if (!context.mounted) return;
 
-    context.go('/home');
+    ref.read(authProvider.notifier).signOut();
+    context.go('/auth');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l.profileDeleted)));
@@ -319,6 +321,7 @@ class _ProfileBody extends ConsumerWidget {
               key: const ValueKey('profile-notifications'),
               label: l.profileNotifications,
               value: profile.notifications,
+              onOpen: () => context.push('/settings/notifications'),
               onChanged: (value) =>
                   ref.read(profileProvider.notifier).updateNotifications(value),
             ),
@@ -529,11 +532,13 @@ class _ToggleRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.onOpen,
   });
 
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -543,11 +548,16 @@ class _ToggleRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              label,
-              style: AppType.cardDetail.copyWith(
-                fontSize: 11.5,
-                color: AppColors.ink2,
+            child: GestureDetector(
+              key: const ValueKey('profile-notifications-open'),
+              onTap: onOpen,
+              behavior: HitTestBehavior.opaque,
+              child: Text(
+                label,
+                style: AppType.cardDetail.copyWith(
+                  fontSize: 11.5,
+                  color: AppColors.ink2,
+                ),
               ),
             ),
           ),

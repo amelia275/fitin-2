@@ -5,6 +5,9 @@ import 'package:fitin_app/app/app.dart';
 import 'package:fitin_app/core/services/colour_detector.dart';
 import 'package:fitin_app/core/services/photo_cropper.dart';
 import 'package:fitin_app/core/services/photo_picker.dart';
+import 'package:fitin_app/features/auth/application/auth_providers.dart';
+import 'package:fitin_app/features/auth/data/auth_repository.dart';
+import 'package:fitin_app/features/auth/domain/auth_session.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/closet/data/closet_seed.dart';
@@ -256,6 +259,35 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('save-check-cta')));
     await settle(tester);
     await shoot(tester, key, 'wishlist-08h-result');
+  });
+
+  testWidgets('preview part 10', (tester) async {
+    final key = await pumpApp(tester, '/closet/item/itm-02/wash');
+    await shoot(tester, key, 'item-wash-confirm');
+
+    final settingsKey = await pumpApp(tester, '/settings/notifications');
+    await shoot(tester, settingsKey, 'settings-notifications');
+  });
+
+  testWidgets('preview part 9', (tester) async {
+    const session = AuthSession(signedIn: false, onboardingDone: true);
+    final key = await pumpApp(
+      tester,
+      '/auth',
+      overrides: [
+        authRepositoryProvider.overrideWithValue(MemoryAuthRepository(session)),
+      ],
+    );
+    await shoot(tester, key, 'auth-sign-in');
+
+    final onboardingKey = await pumpApp(
+      tester,
+      '/onboarding',
+      overrides: [
+        authRepositoryProvider.overrideWithValue(MemoryAuthRepository(session)),
+      ],
+    );
+    await shoot(tester, onboardingKey, 'onboarding-01');
   });
 
   testWidgets('preview part 8', (tester) async {

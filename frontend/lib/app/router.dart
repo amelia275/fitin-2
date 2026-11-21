@@ -1,13 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:fitin_app/features/auth/application/auth_providers.dart';
+
+import 'package:fitin_app/features/auth/presentation/auth_screen.dart';
+import 'package:fitin_app/features/auth/presentation/onboarding_screen.dart';
 import 'package:fitin_app/features/closet/presentation/add_item_screen.dart';
 import 'package:fitin_app/features/closet/presentation/closet_screen.dart';
 import 'package:fitin_app/features/closet/presentation/item_detail_screen.dart';
 import 'package:fitin_app/features/closet/presentation/item_edit_screen.dart';
 import 'package:fitin_app/features/closet/presentation/log_wear_screen.dart';
+import 'package:fitin_app/features/closet/presentation/mark_washed_screen.dart';
 import 'package:fitin_app/features/home/presentation/home_screen.dart';
 import 'package:fitin_app/features/insights/presentation/insights_screen.dart';
 import 'package:fitin_app/features/profile/presentation/profile_screen.dart';
+import 'package:fitin_app/features/settings/presentation/notification_settings_screen.dart';
 import 'package:fitin_app/features/shell/presentation/app_shell.dart';
 import 'package:fitin_app/features/stylist/domain/stylist_brief.dart';
 import 'package:fitin_app/features/stylist/presentation/stylist_screen.dart';
@@ -28,10 +35,20 @@ import 'package:fitin_app/features/wishlist/presentation/wishlist_screen.dart';
 GoRouter createAppRouter({
   String initialLocation = '/home',
   Object? initialExtra,
+  WidgetRef? ref,
 }) {
   return GoRouter(
     initialLocation: initialLocation,
     initialExtra: initialExtra,
+    redirect: ref == null
+        ? null
+        : (context, state) {
+            final session = ref.read(authProvider).value;
+            if (session == null || session.signedIn) return null;
+            final path = state.matchedLocation;
+            if (path == '/auth' || path == '/onboarding') return null;
+            return '/auth';
+          },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -106,6 +123,20 @@ GoRouter createAppRouter({
         path: '/closet/item/:id/wear',
         builder: (context, state) =>
             LogWearScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/closet/item/:id/wash',
+        builder: (context, state) =>
+            MarkWashedScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/settings/notifications',
+        builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/profile',

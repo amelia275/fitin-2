@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +8,7 @@ import 'package:fitin_app/app/router.dart';
 import 'package:fitin_app/app/theme/app_theme.dart';
 
 /// Akar aplikasi: tema, lokalisasi, dan router 5 tab.
-class FitInApp extends StatefulWidget {
+class FitInApp extends ConsumerStatefulWidget {
   const FitInApp({super.key, this.initialLocation = '/home', this.extra});
 
   /// Dipakai widget test untuk langsung membuka tab tertentu.
@@ -19,14 +20,21 @@ class FitInApp extends StatefulWidget {
   static const supportedLocales = <Locale>[Locale('id'), Locale('en')];
 
   @override
-  State<FitInApp> createState() => _FitInAppState();
+  ConsumerState<FitInApp> createState() => _FitInAppState();
 }
 
-class _FitInAppState extends State<FitInApp> {
-  late final GoRouter _router = createAppRouter(
-    initialLocation: widget.initialLocation,
-    initialExtra: widget.extra,
-  );
+class _FitInAppState extends ConsumerState<FitInApp> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _router = createAppRouter(
+      initialLocation: widget.initialLocation,
+      initialExtra: widget.extra,
+      ref: ref,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
