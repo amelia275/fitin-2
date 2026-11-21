@@ -8,7 +8,9 @@ import 'package:fitin_app/features/closet/presentation/log_wear_screen.dart';
 import 'package:fitin_app/features/home/presentation/home_screen.dart';
 import 'package:fitin_app/features/insights/presentation/insights_screen.dart';
 import 'package:fitin_app/features/shell/presentation/app_shell.dart';
+import 'package:fitin_app/features/stylist/domain/stylist_brief.dart';
 import 'package:fitin_app/features/stylist/presentation/stylist_screen.dart';
+import 'package:fitin_app/features/stylist/presentation/stylist_session_screen.dart';
 import 'package:fitin_app/features/wishlist/application/purchase_receipt.dart';
 import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
 import 'package:fitin_app/features/wishlist/presentation/bought_details_screen.dart';
@@ -103,6 +105,14 @@ GoRouter createAppRouter({
         path: '/closet/item/:id/wear',
         builder: (context, state) =>
             LogWearScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/stylist/session',
+        builder: (context, state) => StylistSessionScreen(
+          brief:
+              state.extra as StylistBrief? ??
+              const StylistBrief(place: 'Campus', time: '8am–3pm'),
+        ),
       ),
       GoRoute(
         path: '/wishlist/new',

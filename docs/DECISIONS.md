@@ -97,6 +97,20 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Simpan detail | `closetProvider.notifier.replace(item)` lalu ke Closet dengan snackbar `Changes saved` | atribut yang diperbarui langsung dipakai pencocokan & Insights |
 | Angka | 42 → 43 dan 3 → 2 berasal dari state nyata saat tombol ditekan | Part 3: angka mengikuti aplikasi, bukan konstanta |
 
+## Part 6 — Insights 09 & 09a (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Sumber angka | `InsightsCalculator` murni Dart: closet + wear log → ringkasan; `insightsProvider` menyatukannya | PRD R-7.7 meminta agregasi server; klien menghitung dari data lokal yang sama (bisa diganti repository HTTP) |
+| `looks_worn` | Satu look = satu hari berbeda dengan minimal satu log pemakaian | belum ada model `Look` berstatus `worn` di klien; ini jembatan deterministik |
+| `last_worn_at` | Diambil dari wear log terbaru, bukan field statis `lastWorn` di item | setelah user memakai item, status idle harus langsung berubah |
+| CPW & tren | `sum(harga item yang dipakai) / jumlah pemakaian`, dibanding bulan sebelumnya berdasarkan log | PRD §8.5; angka pratinjau mengikuti data (39/42, Rp 474k, −7%) bukan konstanta Figma (28/42, Rp 92k, −12%) |
+| Tren mingguan | 4 bucket 7 hari terakhir, dihitung dari jumlah hari unik | Figma hanya menampilkan 4 batang W1–W4 tanpa definisi periode |
+| Idle | Item berusia > 60 hari tanpa pemakaian dalam 60 hari terakhir | PRD §8.5; daftar diurutkan nama, 3 pertama tampil di ringkasan |
+| Seed wear log | `insights_seed.dart` dipakai hanya di test/pratinjau | aplikasi nyata mulai dari 09a sampai user mencatat pemakaian (R-7.6) |
+| CTA | `Restyle them` → `/stylist?from=idle`; `Open my closet` → `/closet` | menyiapkan prefilter Stylist (R-7.5) saat part Stylist dikerjakan |
+| Waktu | `insightsNowProvider` bisa dioverride supaya test & pratinjau deterministik | menghindari angka berubah setiap hari |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

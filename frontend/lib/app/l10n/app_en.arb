@@ -51,6 +51,7 @@
   "stylistChipClass": "Morning class",
   "stylistChipInternship": "Internship",
   "stylistChipDinner": "Dinner out",
+  "stylistChipFormal": "Formal event",
 
   "statsItems": "items",
   "statsReady": "ready",
@@ -526,5 +527,174 @@
   "wishlistDetailsCategory": "Category",
   "wishlistDetailsChange": "Change",
   "wishlistDetailsColourFix": "Not right?",
-  "wishlistDetailsPrice": "Purchase price (optional)"
+  "wishlistDetailsPrice": "Purchase price (optional)",
+
+  "insightsHeading": "Wear Insights",
+  "insightsSupport": "A closer look at how you use your wardrobe.",
+  "insightsThisMonth": "This month",
+  "insightsPeriodThisMonth": "THIS MONTH",
+  "insightsNoDataYet": "NO DATA YET",
+  "insightsLooksWorn": "looks worn",
+  "insightsDelta": "{count, plural, =0{No change} =1{+1} other{+{count}}} vs {month}",
+  "@insightsDelta": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "month": { "type": "String" }
+    }
+  },
+  "insightsDeltaNegative": "{count} vs {month}",
+  "@insightsDeltaNegative": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "month": { "type": "String" }
+    }
+  },
+  "insightsWeeklyTrend": "Weekly trend appears here",
+  "insightsUtilisation": "You wore {worn} of {total} pieces this month.",
+  "@insightsUtilisation": {
+    "placeholders": {
+      "worn": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "insightsFooter": "{wears} wears logged · {cpw} per wear, {trend}% vs last month",
+  "@insightsFooter": {
+    "placeholders": {
+      "wears": { "type": "int" },
+      "cpw": { "type": "String" },
+      "trend": { "type": "String" }
+    }
+  },
+  "insightsFooterNoPrevious": "{wears} wears logged · {cpw} per wear",
+  "@insightsFooterNoPrevious": {
+    "placeholders": {
+      "wears": { "type": "int" },
+      "cpw": { "type": "String" }
+    }
+  },
+  "insightsNothingLogged": "Nothing logged yet this month.",
+  "insightsMostWorn": "Most worn",
+  "insightsLast30Days": "LAST 30 DAYS",
+  "insightsWears": "{count, plural, =1{1 wear} other{{count} wears}}",
+  "@insightsWears": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "insightsTakeAnotherLook": "Take another look",
+  "insightsIdleTitle": "{count, plural, =1{1 piece idle for 60 days} other{{count} pieces idle for 60 days}}",
+  "@insightsIdleTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "insightsIdleDetail": "{names}.",
+  "@insightsIdleDetail": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "insightsRestyle": "Restyle them",
+  "insightsStartHere": "Start here",
+  "insightsStartTitle": "Nothing logged yet",
+  "insightsStartBody": "Open any piece in your closet and tap Log wear. One tap is enough.",
+  "insightsOpenCloset": "Open my closet",
+  "insightsWillSee": "What you'll see",
+  "insightsWillSeeCpw": "Cost per wear",
+  "insightsWillSeeCpwDetail": "How each piece earns its price",
+  "insightsWillSeeMostWorn": "Most worn",
+  "insightsWillSeeMostWornDetail": "What you reach for, ranked",
+  "insightsWillSeeIdle": "Idle pieces",
+  "insightsWillSeeIdleDetail": "What you haven't worn in 60 days",
+  "insightsLoading": "Loading your insights…",
+
+  "stylistEyebrow": "AI Stylist",
+  "stylistSupport": "Tell me the plan. I'll style it from {count} ready pieces.",
+  "@stylistSupport": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stylistGreeting": "Good morning. It's humid today — I'd keep it light and skip the blazer.",
+  "stylistStatus": "{ready} ready · {wash} needs wash · {laundry} in laundry",
+  "@stylistStatus": {
+    "placeholders": {
+      "ready": { "type": "int" },
+      "wash": { "type": "int" },
+      "laundry": { "type": "int" }
+    }
+  },
+  "stylistQuickBriefs": "Quick briefs",
+  "stylistBriefClassDetail": "8am · campus",
+  "stylistBriefInternshipDetail": "Office · 9–5",
+  "stylistBriefDinnerDetail": "Evening · 24°C",
+  "stylistBriefFormalDetail": "Ceremony · 6pm",
+  "stylistMoodSection": "Style mood · optional",
+  "stylistMoodMinimal": "Minimal",
+  "stylistMoodClassic": "Classic",
+  "stylistMoodStreet": "Street",
+  "stylistMoodRomantic": "Romantic",
+  "stylistLastLook": "Friday lecture",
+  "stylistLastLookMeta": "{count, plural, =1{1 piece} other{{count} pieces}} · Worn {days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@stylistLastLookMeta": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "days": { "type": "int" }
+    }
+  },
+  "stylistReuse": "Reuse",
+  "stylistComposerHint": "Ask for a look…",
+  "stylistNotEnoughTitle": "Wash {count, plural, =1{1 piece} other{{count} pieces}} first",
+  "@stylistNotEnoughTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stylistNotEnoughBody": "AI Stylist can only build a look from ready pieces. Mark a few as washed, then come back.",
+  "stylistGeneratingTitle": "Building your look",
+  "stylistGeneratingSupport": "Reading {total} pieces · {ready} ready today",
+  "@stylistGeneratingSupport": {
+    "placeholders": {
+      "total": { "type": "int" },
+      "ready": { "type": "int" }
+    }
+  },
+  "stylistStepCloset": "Reading your closet",
+  "stylistStepWeather": "Checking the weather",
+  "stylistStepBrief": "Matching your brief",
+  "stylistStepCompose": "Composing 3 looks",
+  "stylistComposingHint": "Styling your look…",
+  "stylistYourBrief": "Your brief",
+  "stylistComposing": "Composing",
+  "stylistLookCounter": "Look {index} of {total}",
+  "@stylistLookCounter": {
+    "placeholders": {
+      "index": { "type": "String" },
+      "total": { "type": "int" }
+    }
+  },
+  "stylistMatch": "{score}% match",
+  "@stylistMatch": {
+    "placeholders": { "score": { "type": "int" } }
+  },
+  "stylistWhyWorks": "Why this works",
+  "stylistOtherOptions": "Other options",
+  "stylistNotThisOne": "Not this one",
+  "stylistWearToday": "Wear this today",
+  "stylistAskAgain": "Ask again",
+  "stylistReasonBreathable": "Breathable cotton for a humid {weather}",
+  "@stylistReasonBreathable": {
+    "placeholders": { "weather": { "type": "String" } }
+  },
+  "stylistReasonPalette": "{names} stay in one tonal family",
+  "@stylistReasonPalette": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "stylistReasonOccasion": "{shoes} — {place} days average 6k steps",
+  "@stylistReasonOccasion": {
+    "placeholders": {
+      "shoes": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+  "stylistLookLogged": "Look logged · {count} pieces +1 wear",
+  "@stylistLookLogged": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stylistWornToday": "Worn today",
+  "stylistBackToBrief": "Back to brief",
+  "stylistPieces": "{count} pieces",
+  "@stylistPieces": {
+    "placeholders": { "count": { "type": "int" } }
+  }
 }

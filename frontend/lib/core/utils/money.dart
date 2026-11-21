@@ -9,6 +9,9 @@ String formatRupiah(int amount) => NumberFormat.currency(
   decimalDigits: 0,
 ).format(amount);
 
+/// `Rp 92k` — dipakai footer Insight supaya muat satu baris.
+String formatRupiahCompact(int amount) => 'Rp ${(amount / 1000).round()}k';
+
 /// `312.000` tanpa prefix, untuk isi field harga.
 String formatThousands(int amount) =>
     NumberFormat.decimalPattern('id_ID').format(amount);

@@ -87,6 +87,7 @@
   "stylistChipClass": "Kelas pagi",
   "stylistChipInternship": "Magang",
   "stylistChipDinner": "Makan malam",
+  "stylistChipFormal": "Acara resmi",
 
   "statsItems": "item",
   "statsReady": "siap",
@@ -565,5 +566,174 @@
   "wishlistDetailsCategory": "Kategori",
   "wishlistDetailsChange": "Ubah",
   "wishlistDetailsColourFix": "Belah tepat?",
-  "wishlistDetailsPrice": "Harga beli (opsional)"
+  "wishlistDetailsPrice": "Harga beli (opsional)",
+
+  "insightsHeading": "Wear Insights",
+  "insightsSupport": "Lihat lebih dekat bagaimana Anda memakai lemari pakaian.",
+  "insightsThisMonth": "Bulan ini",
+  "insightsPeriodThisMonth": "BULAN INI",
+  "insightsNoDataYet": "BELUM ADA DATA",
+  "insightsLooksWorn": "look dipakai",
+  "insightsDelta": "{count, plural, =0{Tidak berubah} =1{+1} other{+{count}}} vs {month}",
+  "@insightsDelta": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "month": { "type": "String" }
+    }
+  },
+  "insightsDeltaNegative": "{count} vs {month}",
+  "@insightsDeltaNegative": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "month": { "type": "String" }
+    }
+  },
+  "insightsWeeklyTrend": "Tren mingguan muncul di sini",
+  "insightsUtilisation": "Anda memakai {worn} dari {total} item bulan ini.",
+  "@insightsUtilisation": {
+    "placeholders": {
+      "worn": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "insightsFooter": "{wears} pemakaian tercatat · {cpw} per pakai, {trend}% vs bulan lalu",
+  "@insightsFooter": {
+    "placeholders": {
+      "wears": { "type": "int" },
+      "cpw": { "type": "String" },
+      "trend": { "type": "String" }
+    }
+  },
+  "insightsFooterNoPrevious": "{wears} pemakaian tercatat · {cpw} per pakai",
+  "@insightsFooterNoPrevious": {
+    "placeholders": {
+      "wears": { "type": "int" },
+      "cpw": { "type": "String" }
+    }
+  },
+  "insightsNothingLogged": "Belum ada pemakaian tercatat bulan ini.",
+  "insightsMostWorn": "Paling sering dipakai",
+  "insightsLast30Days": "30 HARI TERAKHIR",
+  "insightsWears": "{count, plural, =1{1 kali} other{{count} kali}}",
+  "@insightsWears": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "insightsTakeAnotherLook": "Perhatikan lagi",
+  "insightsIdleTitle": "{count, plural, =1{1 item idle selama 60 hari} other{{count} item idle selama 60 hari}}",
+  "@insightsIdleTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "insightsIdleDetail": "{names}.",
+  "@insightsIdleDetail": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "insightsRestyle": "Restyle mereka",
+  "insightsStartHere": "Mulai dari sini",
+  "insightsStartTitle": "Belum ada yang dicatat",
+  "insightsStartBody": "Buka item di closet lalu ketuk Log wear. Satu ketuk sudah cukup.",
+  "insightsOpenCloset": "Buka closet saya",
+  "insightsWillSee": "Yang akan Anda lihat",
+  "insightsWillSeeCpw": "Biaya per pakai",
+  "insightsWillSeeCpwDetail": "Bagaimana tiap item mengganti harganya",
+  "insightsWillSeeMostWorn": "Paling sering dipakai",
+  "insightsWillSeeMostWornDetail": "Apa yang paling sering Anda pakai, diurutkan",
+  "insightsWillSeeIdle": "Item idle",
+  "insightsWillSeeIdleDetail": "Apa yang belum dipakai 60 hari",
+  "insightsLoading": "Memuat Insight Anda…",
+
+  "stylistEyebrow": "AI Stylist",
+  "stylistSupport": "Ceritakan rencananya. Saya akan merangkai dari {count} item siap pakai.",
+  "@stylistSupport": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stylistGreeting": "Selamat pagi. Hari ini lembap — sebaiknya pakai bahan ringan dan lewati blazer.",
+  "stylistStatus": "{ready} siap pakai · {wash} perlu cuci · {laundry} di laundry",
+  "@stylistStatus": {
+    "placeholders": {
+      "ready": { "type": "int" },
+      "wash": { "type": "int" },
+      "laundry": { "type": "int" }
+    }
+  },
+  "stylistQuickBriefs": "Brief cepat",
+  "stylistBriefClassDetail": "08.00 · kampus",
+  "stylistBriefInternshipDetail": "Kantor · 09–17",
+  "stylistBriefDinnerDetail": "Malam · 24°C",
+  "stylistBriefFormalDetail": "Acara resmi · 18.00",
+  "stylistMoodSection": "Gaya · opsional",
+  "stylistMoodMinimal": "Minimal",
+  "stylistMoodClassic": "Klasik",
+  "stylistMoodStreet": "Street",
+  "stylistMoodRomantic": "Romantis",
+  "stylistLastLook": "Kuliah Jumat",
+  "stylistLastLookMeta": "{count, plural, =1{1 item} other{{count} item}} · Dipakai {days, plural, =1{1 hari lalu} other{{days} hari lalu}}",
+  "@stylistLastLookMeta": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "days": { "type": "int" }
+    }
+  },
+  "stylistReuse": "Pakai lagi",
+  "stylistComposerHint": "Minta satu look…",
+  "stylistNotEnoughTitle": "Cuci {count} item dulu",
+  "@stylistNotEnoughTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stylistNotEnoughBody": "AI Stylist hanya merangkai look dari item siap pakai. Tandai beberapa item sudah dicuci, lalu kembali lagi.",
+  "stylistGeneratingTitle": "Menyusun look Anda",
+  "stylistGeneratingSupport": "Membaca {total} item · {ready} siap pakai hari ini",
+  "@stylistGeneratingSupport": {
+    "placeholders": {
+      "total": { "type": "int" },
+      "ready": { "type": "int" }
+    }
+  },
+  "stylistStepCloset": "Membaca closet Anda",
+  "stylistStepWeather": "Menengok cuaca",
+  "stylistStepBrief": "Mencocokkan brief",
+  "stylistStepCompose": "Menyusun 3 look",
+  "stylistComposingHint": "Menyusun look Anda…",
+  "stylistYourBrief": "Brief Anda",
+  "stylistComposing": "Menyusun",
+  "stylistLookCounter": "Look {index} dari {total}",
+  "@stylistLookCounter": {
+    "placeholders": {
+      "index": { "type": "String" },
+      "total": { "type": "int" }
+    }
+  },
+  "stylistMatch": "{score}% cocok",
+  "@stylistMatch": {
+    "placeholders": { "score": { "type": "int" } }
+  },
+  "stylistWhyWorks": "Kenapa ini cocok",
+  "stylistOtherOptions": "Pilihan lain",
+  "stylistNotThisOne": "Bukan ini",
+  "stylistWearToday": "Pakai hari ini",
+  "stylistAskAgain": "Minta lagi",
+  "stylistReasonBreathable": "Katun yang bernapas untuk cuaca lembap {weather}",
+  "@stylistReasonBreathable": {
+    "placeholders": { "weather": { "type": "String" } }
+  },
+  "stylistReasonPalette": "{names} tetap dalam satu keluarga warna",
+  "@stylistReasonPalette": {
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "stylistReasonOccasion": "{shoes} — hari {place} rata-rata 6k langkah",
+  "@stylistReasonOccasion": {
+    "placeholders": {
+      "shoes": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+  "stylistLookLogged": "Look tercatat · {count} item +1 pemakaian",
+  "@stylistLookLogged": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "stylistWornToday": "Dipakai hari ini",
+  "stylistBackToBrief": "Kembali ke brief",
+  "stylistPieces": "{count} item",
+  "@stylistPieces": {
+    "placeholders": { "count": { "type": "int" } }
+  }
 }

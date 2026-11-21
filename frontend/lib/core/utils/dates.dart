@@ -11,6 +11,41 @@ String formatWeekdayDayMonth(DateTime date, {String locale = 'en'}) =>
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
+/// Nama bulan sebelumnya untuk copy `+6 vs Sept`.
+/// `Sept` sengaja dipakai (bukan `Sep`) mengikuti Figma.
+String previousMonthName(DateTime now, {String locale = 'en'}) {
+  final month = DateTime(now.year, now.month - 1).month;
+  const en = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sept',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  const id = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  return (locale == 'id' ? id : en)[month - 1];
+}
+
 /// `1st`, `2nd`, `3rd`, `12th`, `13th`, `21st`.
 /// Flutter ICU tidak mendukung `selectordinal`, jadi dihitung di Dart.
 String ordinal(int value) {

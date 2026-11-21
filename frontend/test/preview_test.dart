@@ -7,10 +7,13 @@ import 'package:fitin_app/core/services/photo_cropper.dart';
 import 'package:fitin_app/core/services/photo_picker.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
+import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
+import 'package:fitin_app/features/insights/application/insights_providers.dart';
+import 'package:fitin_app/features/insights/data/insights_seed.dart';
 import 'package:fitin_app/features/wishlist/application/purchase_receipt.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
@@ -80,6 +83,8 @@ void main() {
     WidgetTester tester,
     String location, {
     WishlistRepository? wishlistRepository,
+    WearLogRepository? wearLogRepository,
+    DateTime? insightsNow,
     Object? extra,
     List<Override> overrides = const [],
   }) async {
@@ -101,7 +106,10 @@ void main() {
               wishlistRepository ?? MemoryWishlistRepository(),
             ),
             wearLogRepositoryProvider.overrideWithValue(
-              MemoryWearLogRepository(),
+              wearLogRepository ?? MemoryWearLogRepository(),
+            ),
+            insightsNowProvider.overrideWithValue(
+              insightsNow ?? DateTime(2026, 11, 28),
             ),
             photoPickerProvider.overrideWithValue(_PreviewPhotoPicker()),
             photoCropperProvider.overrideWithValue(_PreviewCropper()),
@@ -248,6 +256,24 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('save-check-cta')));
     await settle(tester);
     await shoot(tester, key, 'wishlist-08h-result');
+  });
+
+  testWidgets('preview part 6', (tester) async {
+    final now = DateTime(2026, 11, 28);
+    final items = seedCloset(now: now);
+    final key = await pumpApp(
+      tester,
+      '/insights',
+      wearLogRepository: MemoryWearLogRepository(seedWearLogs(now, items)),
+      insightsNow: now,
+    );
+    await shoot(tester, key, 'insights-09');
+  });
+
+  testWidgets('preview part 6 empty', (tester) async {
+    final now = DateTime(2026, 11, 28);
+    final key = await pumpApp(tester, '/insights', insightsNow: now);
+    await shoot(tester, key, 'insights-09a-empty');
   });
 
   testWidgets('preview part 5c', (tester) async {
