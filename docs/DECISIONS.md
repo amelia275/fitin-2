@@ -32,8 +32,27 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | State memuat | `closetProvider` = `AsyncNotifier`; widget membaca `closetItemsProvider` + `closetLoadingProvider`, Closet menampilkan skeleton | membedakan "sedang memuat" dari "closet kosong" (02b tidak berkedip saat start) |
 | Foto item mock | 4 foto produk Figma dipakai ulang + tint warna sesuai `colorName`; foto asli menyusul di alur kamera | desain hanya menyediakan 4 foto; tint menjaga variasi tanpa aset palsu baru |
 | Filter Closet | state lokal layar (query + kategori) dengan debounce 300 ms | 42 item cukup difilter di klien; tidak perlu state global |
-| Sheet item | aksi worn / washed / laundry / ready / hapus + undo; belum ada desain 05a–05d | R-4.8 mewajibkan "tandai dicuci" agar status bisa kembali Ready |
-| Tambah item cepat | nama + kategori + harga; foto & warna default kategori | alur kamera 03/10/11 dan deteksi warna 04/04a masuk Part 4 |
+| Aksi item | 05/05a/05b/05c menggantikan sheet sementara; tap tile membuka detail; hapus item ikut menghapus wear log | sesuai desain Part 4 & R-4.5 |
+| Tambah item | alur 03 foto → 11 review/crop → 04 detail dalam satu route `/closet/add`; foto disalin ke dokumen aplikasi | konsep produk: isi lemari lewat kamera; state tidak hilang saat user mundur |
+
+## Part 4 — detail, log wear, tambah item (20–21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Hapus item | Item + seluruh `WearLog`-nya dihapus dari daftar & Insights (R-4.5). Copy 05c diubah menjadi "…are removed from Insights too." | Figma menulis riwayat tetap di Insights; PRD menang untuk perilaku, copy disesuaikan agar tidak menipu |
+| Weather 05b | Baris cuaca dihapus | tidak ada di PRD dan datanya palsu; PRD menang |
+| Kamera 10 | Live camera preview diganti kamera OS lewat `image_picker` | tidak perlu membangun preview kamera sendiri; foto tetap privat di perangkat |
+| Foto tersimpan | `PhotoPicker` menyalin hasil kamera/galeri ke `closet_photos/` di dokumen app; path disimpan di JSON | path cache bisa hilang setelah app ditutup |
+| Deteksi warna | Placeholder lokal: `ColourDetector` mengambil rata-rata area tengah foto lalu memetakan ke palet 32 nama di ruang Lab | D6 tetap server; antarmuka provider memudahkan penggantian ke endpoint nanti |
+| Crop 11 | `PhotoCropper` memotong di perangkat (`dart:ui`); rasio Original / 1:1 / 4:5. Pada Original, sudut kotak bisa ditarik | Figma hanya menampilkan bingkai; crop nyata diperlukan agar foto yang disimpan sesuai pilihan user |
+| Langkah tambah | Satu route dengan tiga langkah (03→11→04); back antar-langkah tanpa kehilangan foto/isian | menghindari `state.extra` yang hilang saat route di-refresh |
+| 03 state terpilih | Setelah foto dipilih, surface menampilkan foto + tombol `Change photo`; `Continue` baru aktif | Figma hanya mendesain state kosong; state terpilih perlu solusi sendiri |
+| Label availability 04 | `Ready` / `Needs washing` / `In laundry` (copy pendek) | mengikuti Figma 04; badge detail 05 tetap `Ready to wear` |
+| Footer 03/11 | Privacy + CTA dipin ke dasar layar, tetap bisa digulir di layar pendek | posisi Figma (734/772) hanya tercapai jika footer tidak ikut mengalir |
+| Form edit 05a | Harga memakai pemisah ribuan (`312.000`); `Ready` mereset hitungan cuci; `Needs washing` minimal setara ambang kategori | input uang konsisten dengan tampilan; status tidak boleh langsung kembali Ready |
+| Worn with 05b | Sheet multi-select; tap thumbnail companion menghapusnya | Figma tidak mendesain picker; pola sheet yang ada dipakai ulang |
+| Hapus sheet tambah lama | `closet_sheets.dart` (form tambah cepat Part 3) dihapus | sudah digantikan alur 03→11→04 |
+| Tool preview | `test/preview_test.dart` merender PNG ke `docs/preview/` memakai font asli | memeriksa hasil tanpa emulator |
 
 ## Perubahan yang perlu disinkronkan ke Figma
 
@@ -42,3 +61,7 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 3. Layar auth dengan tombol Google/Apple (gap #1).
 4. Sheet "mark as washed" (gap #2).
 5. Closet 02: pill status memakai angka 28/9/5 dan tab `Outerwear` ikut ditampilkan.
+6. 05c: copy menjadi "Its N wears are removed from Insights too." (R-4.5).
+7. 05b: hapus baris weather `AUTO`.
+8. 03: tambahkan state "foto sudah dipilih" (foto + `Change photo`, `Continue` aktif).
+9. 04: label availability `Ready` (bukan `Ready to wear`); 05/05a tetap memakai label panjang.

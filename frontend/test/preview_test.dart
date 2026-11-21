@@ -2,6 +2,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:fitin_app/app/app.dart';
+import 'package:fitin_app/core/services/colour_detector.dart';
+import 'package:fitin_app/core/services/photo_cropper.dart';
+import 'package:fitin_app/core/services/photo_picker.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
@@ -14,6 +17,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _out = 'C:/Users/LENOVO/fitin/docs/preview';
+
+class _PreviewPhotoPicker implements PhotoPicker {
+  @override
+  Future<String?> pick(PhotoSource source) async =>
+      'assets/images/item_ivory_blouse.png';
+}
+
+class _PreviewCropper implements PhotoCropper {
+  @override
+  Future<String> crop({
+    required String source,
+    required Rect crop,
+    required double areaAspect,
+  }) async => source;
+}
+
+class _PreviewDetector implements ColourDetector {
+  @override
+  Future<DetectedColour?> detect(String source) async =>
+      const DetectedColour(name: 'Ivory', colour: Color(0xFFEFE6DA));
+}
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('PlusJakartaSans');
@@ -65,6 +89,9 @@ void main() {
             wearLogRepositoryProvider.overrideWithValue(
               MemoryWearLogRepository(),
             ),
+            photoPickerProvider.overrideWithValue(_PreviewPhotoPicker()),
+            photoCropperProvider.overrideWithValue(_PreviewCropper()),
+            colourDetectorProvider.overrideWithValue(_PreviewDetector()),
           ],
           child: FitInApp(initialLocation: location),
         ),
@@ -120,5 +147,25 @@ void main() {
     await tester.tap(find.text('DELETE'));
     await settle(tester);
     await shoot(tester, key, 'item-05c-delete');
+  });
+
+  testWidgets('preview part 4b', (tester) async {
+    final key = await pumpApp(tester, '/closet');
+
+    await tester.tap(find.text('Add item'));
+    await settle(tester);
+    await shoot(tester, key, 'item-03-add-photo');
+
+    await tester.tap(find.byKey(const ValueKey('add-photo-surface')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('photo-camera')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('add-continue')));
+    await settle(tester);
+    await shoot(tester, key, 'item-11-review');
+
+    await tester.tap(find.byKey(const ValueKey('crop-use-photo')));
+    await settle(tester);
+    await shoot(tester, key, 'item-04-details');
   });
 }

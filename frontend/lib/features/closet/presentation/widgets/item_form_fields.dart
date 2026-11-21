@@ -5,7 +5,6 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
-import 'package:fitin_app/features/closet/presentation/closet_labels.dart';
 
 /// Label kapital kecil di atas field (04 & 05a).
 class ItemFieldLabel extends StatelessWidget {
@@ -179,6 +178,12 @@ class AvailabilityChip extends StatelessWidget {
       ItemStatus.needsWash => AppColors.washInk,
       ItemStatus.inLaundry => AppColors.laundryInk,
     };
+    // 04 memakai copy pendek (`Ready`), beda dari badge detail (`Ready to wear`).
+    final label = switch (status) {
+      ItemStatus.ready => l.statusReady,
+      ItemStatus.needsWash => l.statusNeedsWashing,
+      ItemStatus.inLaundry => l.statusInLaundry,
+    };
 
     return Semantics(
       button: true,
@@ -201,7 +206,7 @@ class AvailabilityChip extends StatelessWidget {
                 const SizedBox(width: 5),
               ],
               Text(
-                closetStatusDetailLabel(l, status),
+                label,
                 maxLines: 1,
                 style: AppType.chip.copyWith(
                   fontSize: 11,

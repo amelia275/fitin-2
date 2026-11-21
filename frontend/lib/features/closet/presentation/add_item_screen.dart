@@ -236,378 +236,415 @@ class _AddItemScreenState extends ConsumerState<AddItemScreen> {
         backgroundColor: AppColors.white,
         body: SafeArea(
           bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(22, 8, 22, 24 + bottomInset),
-            child: switch (_step) {
-              _AddStep.photo => _buildPhotoStep(l),
-              _AddStep.review => _buildReviewStep(l),
-              _AddStep.details => _buildDetailsStep(l),
-            },
-          ),
+          child: switch (_step) {
+            _AddStep.photo => _buildPhotoStep(l, bottomInset),
+            _AddStep.review => _buildReviewStep(l, bottomInset),
+            _AddStep.details => _buildDetailsStep(l, bottomInset),
+          },
         ),
       ),
     );
   }
 
-  Widget _buildPhotoStep(AppLocalizations l) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ItemBackBar(label: l.addPhotoBack, onBack: _back),
-        const SizedBox(height: 20),
-        Text(
-          l.addPhotoTitle,
-          style: AppType.title.copyWith(color: AppColors.ink2),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l.addPhotoSupport,
-          style: AppType.support.copyWith(color: AppColors.support1),
-        ),
-        const SizedBox(height: 18),
-        _UploadSurface(
-          photo: _photo,
-          changeLabel: l.addPhotoChange,
-          onTap: _pickPhoto,
-          title: l.addPhotoCta,
-          hint: l.addPhotoHint,
-        ),
-        const SizedBox(height: 30),
-        _PhotoTips(
-          title: l.addPhotoTips,
-          tips: [l.addPhotoTip1, l.addPhotoTip2, l.addPhotoTip3],
-        ),
-        const SizedBox(height: 30),
-        _PrivacyNote(label: l.addPhotoPrivacy),
-        const SizedBox(height: 12),
-        PrimaryButton(
-          key: const ValueKey('add-continue'),
-          label: l.addPhotoContinue,
-          height: 48,
-          onPressed: _photo == null ? null : _continueFromPhoto,
-        ),
-      ],
-    );
-  }
+  /// Halaman yang bisa di-scroll. `pinFooter` menaruh privacy + CTA di dasar
+  /// layar saat isi masih muat (Figma 03/11), tapi tetap bisa digulir di
+  /// perangkat pendek.
+  Widget _page(Widget child, double bottomInset, {bool pinFooter = false}) {
+    const top = 8.0;
+    final bottom = 24 + bottomInset;
 
-  Widget _buildReviewStep(AppLocalizations l) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ItemBackBar(label: l.reviewBack, onBack: _back),
-        const SizedBox(height: 20),
-        Text(
-          l.reviewTitle,
-          style: AppType.title.copyWith(color: AppColors.ink2),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l.reviewSupport,
-          style: AppType.support.copyWith(color: AppColors.support1),
-        ),
-        const SizedBox(height: 22),
-        _CropArea(
-          source: _photo ?? '',
-          crop: _crop,
-          draggable: _ratio == _CropRatio.original,
-          onChanged: (rect) => setState(() => _crop = rect),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l.reviewCropHint,
-          style: AppType.cardDetail.copyWith(
-            fontSize: 10,
-            height: 14 / 10,
-            color: AppColors.support2,
+    if (!pinFooter) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(22, top, 22, bottom),
+        child: child,
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(22, top, 22, bottom),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight - top - bottom,
+            ),
+            child: IntrinsicHeight(child: child),
           ),
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Text(
-              l.reviewCropTo,
-              style: AppType.cardDetail.copyWith(
-                fontSize: 10,
-                height: 14 / 10,
-                fontWeight: FontWeight.w500,
-                color: AppColors.label1,
-              ),
-            ),
-            const SizedBox(width: 8),
-            _RatioChip(
-              key: const ValueKey('crop-original'),
-              label: l.reviewRatioOriginal,
-              selected: _ratio == _CropRatio.original,
-              onTap: () => _selectRatio(_CropRatio.original),
-            ),
-            const SizedBox(width: 8),
-            _RatioChip(
-              key: const ValueKey('crop-square'),
-              label: '1:1',
-              selected: _ratio == _CropRatio.square,
-              onTap: () => _selectRatio(_CropRatio.square),
-            ),
-            const SizedBox(width: 8),
-            _RatioChip(
-              key: const ValueKey('crop-four-five'),
-              label: '4:5',
-              selected: _ratio == _CropRatio.fourFive,
-              onTap: () => _selectRatio(_CropRatio.fourFive),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: SecondaryButton(
-                key: const ValueKey('crop-retake'),
-                label: l.reviewRetake,
-                expanded: false,
-                height: 44,
-                background: AppColors.white,
-                foreground: AppColors.ink3,
-                onPressed: () => _pickPhoto(source: PhotoSource.camera),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: SecondaryButton(
-                key: const ValueKey('crop-choose-another'),
-                label: l.reviewChooseAnother,
-                expanded: false,
-                height: 44,
-                background: AppColors.white,
-                foreground: AppColors.ink3,
-                onPressed: () => _pickPhoto(source: PhotoSource.gallery),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        _PrivacyNote(label: l.addPhotoPrivacy),
-        const SizedBox(height: 12),
-        PrimaryButton(
-          key: const ValueKey('crop-use-photo'),
-          label: l.reviewUsePhoto,
-          height: 48,
-          onPressed: _busy ? null : _usePhoto,
-        ),
-      ],
+        );
+      },
     );
   }
 
-  Widget _buildDetailsStep(AppLocalizations l) {
-    final tone = colourToneLabel(l, colourTone(_colour.colour));
+  Widget _buildPhotoStep(AppLocalizations l, double bottomInset) {
+    return _page(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ItemBackBar(label: l.addPhotoBack, onBack: _back),
+          const SizedBox(height: 20),
+          Text(
+            l.addPhotoTitle,
+            style: AppType.title.copyWith(color: AppColors.ink2),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l.addPhotoSupport,
+            style: AppType.support.copyWith(color: AppColors.support1),
+          ),
+          const SizedBox(height: 18),
+          _UploadSurface(
+            photo: _photo,
+            changeLabel: l.addPhotoChange,
+            onTap: _pickPhoto,
+            title: l.addPhotoCta,
+            hint: l.addPhotoHint,
+          ),
+          const SizedBox(height: 30),
+          _PhotoTips(
+            title: l.addPhotoTips,
+            tips: [l.addPhotoTip1, l.addPhotoTip2, l.addPhotoTip3],
+          ),
+          const Spacer(),
+          _PrivacyNote(label: l.addPhotoPrivacy),
+          const SizedBox(height: 12),
+          PrimaryButton(
+            key: const ValueKey('add-continue'),
+            label: l.addPhotoContinue,
+            height: 48,
+            onPressed: _photo == null ? null : _continueFromPhoto,
+          ),
+        ],
+      ),
+      bottomInset,
+      pinFooter: true,
+    );
+  }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ItemBackBar(label: l.addDetailsBack, onBack: _back),
-        const SizedBox(height: 20),
-        Text(
-          l.addDetailsTitle,
-          style: AppType.title.copyWith(color: AppColors.ink2),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l.addDetailsSupport,
-          style: AppType.support.copyWith(color: AppColors.support1),
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 88,
-                height: 88,
-                child: ItemPhoto(source: _photo ?? '', cacheWidth: 300),
-              ),
+  Widget _buildReviewStep(AppLocalizations l, double bottomInset) {
+    return _page(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ItemBackBar(label: l.reviewBack, onBack: _back),
+          const SizedBox(height: 20),
+          Text(
+            l.reviewTitle,
+            style: AppType.title.copyWith(color: AppColors.ink2),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l.reviewSupport,
+            style: AppType.support.copyWith(color: AppColors.support1),
+          ),
+          const SizedBox(height: 22),
+          _CropArea(
+            source: _photo ?? '',
+            crop: _crop,
+            draggable: _ratio == _CropRatio.original,
+            onChanged: (rect) => setState(() => _crop = rect),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l.reviewCropHint,
+            style: AppType.cardDetail.copyWith(
+              fontSize: 10,
+              height: 14 / 10,
+              color: AppColors.support2,
             ),
-            const SizedBox(width: 22),
-            ItemChangePhotoButton(
-              label: l.editItemPhoto,
-              onTap: () async {
-                final changed = await _pickPhoto();
-                if (!changed || !mounted) return;
-                // Foto baru selalu diperiksa & dipotong dulu di 11.
-                setState(() => _step = _AddStep.review);
-              },
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        ItemFieldLabel(l.addDetailsName),
-        const SizedBox(height: 8),
-        ItemFormField(
-          fieldKey: const ValueKey('add-name'),
-          controller: _name,
-          hint: l.addDetailsNameHint,
-          textCapitalization: TextCapitalization.words,
-        ),
-        const SizedBox(height: 18),
-        ItemFieldLabel(l.itemCategoryLabel),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final category in ClosetCategory.values)
-              AppChip(
-                key: ValueKey('add-category-${category.name}'),
-                label: closetCategoryLabel(l, category),
-                selected: _category == category,
-                onTap: () => setState(() => _category = category),
-              ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l.colourLabel.toUpperCase(),
-                style: AppType.sectionLabel.copyWith(
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Text(
+                l.reviewCropTo,
+                style: AppType.cardDetail.copyWith(
                   fontSize: 10,
-                  letterSpacing: 0.4,
-                  color: AppColors.label2,
+                  height: 14 / 10,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.label1,
                 ),
               ),
-            ),
-            Text(
-              l.colourAutoDetected.toUpperCase(),
-              style: AppType.badge.copyWith(
-                fontSize: 8.5,
-                height: 12 / 8.5,
-                letterSpacing: 0.4,
-                color: AppColors.label4,
+              const SizedBox(width: 8),
+              _RatioChip(
+                key: const ValueKey('crop-original'),
+                label: l.reviewRatioOriginal,
+                selected: _ratio == _CropRatio.original,
+                onTap: () => _selectRatio(_CropRatio.original),
               ),
-            ),
-            const SizedBox(width: 10),
-            GestureDetector(
-              key: const ValueKey('add-colour-adjust'),
-              behavior: HitTestBehavior.opaque,
-              onTap: _adjustColour,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 8),
+              _RatioChip(
+                key: const ValueKey('crop-square'),
+                label: '1:1',
+                selected: _ratio == _CropRatio.square,
+                onTap: () => _selectRatio(_CropRatio.square),
+              ),
+              const SizedBox(width: 8),
+              _RatioChip(
+                key: const ValueKey('crop-four-five'),
+                label: '4:5',
+                selected: _ratio == _CropRatio.fourFive,
+                onTap: () => _selectRatio(_CropRatio.fourFive),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: SecondaryButton(
+                  key: const ValueKey('crop-retake'),
+                  label: l.reviewRetake,
+                  expanded: false,
+                  height: 44,
+                  background: AppColors.white,
+                  foreground: AppColors.ink3,
+                  onPressed: () => _pickPhoto(source: PhotoSource.camera),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: SecondaryButton(
+                  key: const ValueKey('crop-choose-another'),
+                  label: l.reviewChooseAnother,
+                  expanded: false,
+                  height: 44,
+                  background: AppColors.white,
+                  foreground: AppColors.ink3,
+                  onPressed: () => _pickPhoto(source: PhotoSource.gallery),
+                ),
+              ),
+            ],
+          ),
+          const Spacer(),
+          _PrivacyNote(label: l.addPhotoPrivacy),
+          const SizedBox(height: 12),
+          PrimaryButton(
+            key: const ValueKey('crop-use-photo'),
+            label: l.reviewUsePhoto,
+            height: 48,
+            onPressed: _busy ? null : _usePhoto,
+          ),
+        ],
+      ),
+      bottomInset,
+      pinFooter: true,
+    );
+  }
+
+  Widget _buildDetailsStep(AppLocalizations l, double bottomInset) {
+    final tone = colourToneLabel(l, colourTone(_colour.colour));
+
+    return _page(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ItemBackBar(label: l.addDetailsBack, onBack: _back),
+          const SizedBox(height: 20),
+          Text(
+            l.addDetailsTitle,
+            style: AppType.title.copyWith(color: AppColors.ink2),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l.addDetailsSupport,
+            style: AppType.support.copyWith(color: AppColors.support1),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 88,
+                  height: 88,
+                  child: ItemPhoto(source: _photo ?? '', cacheWidth: 300),
+                ),
+              ),
+              const SizedBox(width: 22),
+              ItemChangePhotoButton(
+                label: l.editItemPhoto,
+                onTap: () async {
+                  final changed = await _pickPhoto();
+                  if (!changed || !mounted) return;
+                  // Foto baru selalu diperiksa & dipotong dulu di 11.
+                  setState(() => _step = _AddStep.review);
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          ItemFieldLabel(l.addDetailsName),
+          const SizedBox(height: 8),
+          ItemFormField(
+            fieldKey: const ValueKey('add-name'),
+            controller: _name,
+            hint: l.addDetailsNameHint,
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 18),
+          ItemFieldLabel(l.itemCategoryLabel),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final category in ClosetCategory.values)
+                AppChip(
+                  key: ValueKey('add-category-${category.name}'),
+                  label: closetCategoryLabel(l, category),
+                  selected: _category == category,
+                  onTap: () => setState(() => _category = category),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.colourLabel.toUpperCase(),
+                  style: AppType.sectionLabel.copyWith(
+                    fontSize: 10,
+                    letterSpacing: 0.4,
+                    color: AppColors.label2,
+                  ),
+                ),
+              ),
+              Text(
+                l.colourAutoDetected.toUpperCase(),
+                style: AppType.badge.copyWith(
+                  fontSize: 8.5,
+                  height: 12 / 8.5,
+                  letterSpacing: 0.4,
+                  color: AppColors.label4,
+                ),
+              ),
+              const SizedBox(width: 10),
+              GestureDetector(
+                key: const ValueKey('add-colour-adjust'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _adjustColour,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l.colourNotRight,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: AppType.chip.copyWith(
+                          fontSize: 11,
+                          color: AppColors.accent1,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        size: 14,
+                        color: AppColors.accent1,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: _colour.colour,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.border3),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l.colourNotRight,
+                      _colour.name,
                       maxLines: 1,
-                      softWrap: false,
-                      style: AppType.chip.copyWith(
-                        fontSize: 11,
-                        color: AppColors.accent1,
-                        fontWeight: FontWeight.w600,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.body.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.ink2,
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 14,
-                      color: AppColors.accent1,
+                    Text(
+                      l.colourReadFromPhoto(tone),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.cardDetail.copyWith(
+                        fontSize: 10,
+                        height: 14 / 10,
+                        color: AppColors.label3,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: _colour.colour,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border3),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _colour.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppType.body.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.ink2,
-                    ),
-                  ),
-                  Text(
-                    l.colourReadFromPhoto(tone),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppType.cardDetail.copyWith(
-                      fontSize: 10,
-                      height: 14 / 10,
-                      color: AppColors.label3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        ItemFieldLabel(l.addDetailsBrand),
-        const SizedBox(height: 8),
-        ItemFormField(
-          fieldKey: const ValueKey('add-brand'),
-          controller: _brand,
-          hint: l.addDetailsBrandHint,
-          textCapitalization: TextCapitalization.words,
-        ),
-        const SizedBox(height: 18),
-        ItemFieldLabel(l.addDetailsPrice),
-        const SizedBox(height: 8),
-        ItemFormField(
-          fieldKey: const ValueKey('add-price'),
-          controller: _price,
-          hint: '0',
-          keyboardType: TextInputType.number,
-          inputFormatters: [ThousandsInputFormatter()],
-          prefix: 'Rp ',
-        ),
-        const SizedBox(height: 18),
-        Text(
-          l.addDetailsAvailability,
-          style: AppType.cardTitle.copyWith(
-            fontSize: 12,
-            height: 18 / 12,
-            color: AppColors.ink3,
+            ],
           ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final status in ItemStatus.values)
-              AvailabilityChip(
-                key: ValueKey('add-status-${status.name}'),
-                status: status,
-                selected: _status == status,
-                onTap: () => setState(() => _status = status),
-              ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        PrimaryButton(
-          key: const ValueKey('add-save'),
-          label: l.addDetailsSave,
-          height: 48,
-          onPressed: _nameValid ? _save : null,
-        ),
-      ],
+          const SizedBox(height: 18),
+          ItemFieldLabel(l.addDetailsBrand),
+          const SizedBox(height: 8),
+          ItemFormField(
+            fieldKey: const ValueKey('add-brand'),
+            controller: _brand,
+            hint: l.addDetailsBrandHint,
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 18),
+          ItemFieldLabel(l.addDetailsPrice),
+          const SizedBox(height: 8),
+          ItemFormField(
+            fieldKey: const ValueKey('add-price'),
+            controller: _price,
+            hint: '0',
+            keyboardType: TextInputType.number,
+            inputFormatters: [ThousandsInputFormatter()],
+            prefix: 'Rp ',
+          ),
+          const SizedBox(height: 18),
+          Text(
+            l.addDetailsAvailability,
+            style: AppType.cardTitle.copyWith(
+              fontSize: 12,
+              height: 18 / 12,
+              color: AppColors.ink3,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final status in ItemStatus.values)
+                AvailabilityChip(
+                  key: ValueKey('add-status-${status.name}'),
+                  status: status,
+                  selected: _status == status,
+                  onTap: () => setState(() => _status = status),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          PrimaryButton(
+            key: const ValueKey('add-save'),
+            label: l.addDetailsSave,
+            height: 48,
+            onPressed: _nameValid ? _save : null,
+          ),
+        ],
+      ),
+      bottomInset,
     );
   }
 }
@@ -964,32 +1001,22 @@ class _CropArea extends StatelessWidget {
                     child: CustomPaint(painter: _CropGridPainter()),
                   ),
                 ),
-                if (draggable)
-                  for (var corner = 0; corner < 4; corner++)
-                    Positioned(
-                      left: _cornerLeft(frame, corner) - 17,
-                      top: _cornerTop(frame, corner) - 17,
-                      width: 34,
-                      height: 34,
-                      child: GestureDetector(
-                        key: ValueKey('crop-handle-$corner'),
-                        behavior: HitTestBehavior.opaque,
-                        onPanUpdate: (details) =>
-                            _drag(corner, details.delta, size),
-                        child: Center(
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: const Color(0xFFFFF9F2),
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                for (var corner = 0; corner < 4; corner++)
+                  Positioned(
+                    left: _cornerLeft(frame, corner) - 17,
+                    top: _cornerTop(frame, corner) - 17,
+                    width: 34,
+                    height: 34,
+                    child: draggable
+                        ? GestureDetector(
+                            key: ValueKey('crop-handle-$corner'),
+                            behavior: HitTestBehavior.opaque,
+                            onPanUpdate: (details) =>
+                                _drag(corner, details.delta, size),
+                            child: const _CropHandle(),
+                          )
+                        : const IgnorePointer(child: _CropHandle()),
+                  ),
               ],
             );
           },
@@ -1003,6 +1030,23 @@ class _CropArea extends StatelessWidget {
 
   double _cornerTop(Rect frame, int corner) =>
       corner < 2 ? frame.top : frame.bottom;
+}
+
+class _CropHandle extends StatelessWidget {
+  const _CropHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 18,
+        height: 18,
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFFFFF9F2), width: 2),
+        ),
+      ),
+    );
+  }
 }
 
 class _CropMaskPainter extends CustomPainter {
