@@ -258,6 +258,25 @@ void main() {
     await shoot(tester, key, 'wishlist-08h-result');
   });
 
+  testWidgets('preview part 7', (tester) async {
+    final key = await pumpApp(tester, '/stylist');
+    await shoot(tester, key, 'stylist-06-brief');
+
+    await tester.ensureVisible(find.byKey(const ValueKey('stylist-start')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('stylist-start')));
+    await settle(tester);
+    await shoot(tester, key, 'stylist-06a-generating');
+
+    await tester.pump(const Duration(milliseconds: 2000));
+    await settle(tester);
+    await shoot(tester, key, 'stylist-07-look');
+
+    await tester.tap(find.byKey(const ValueKey('stylist-wear-today')));
+    await settle(tester);
+    await shoot(tester, key, 'stylist-07a-logged');
+  });
+
   testWidgets('preview part 6', (tester) async {
     final now = DateTime(2026, 11, 28);
     final items = seedCloset(now: now);

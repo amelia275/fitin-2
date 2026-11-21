@@ -33,6 +33,7 @@ Future<void> pumpStylist(
   WidgetTester tester, {
   String location = '/stylist',
   Object? extra,
+  WearLogRepository? wearLogRepository,
   List<Override> overrides = const [],
 }) async {
   await _usePhone(tester);
@@ -44,7 +45,9 @@ Future<void> pumpStylist(
         wishlistRepositoryProvider.overrideWithValue(
           MemoryWishlistRepository(),
         ),
-        wearLogRepositoryProvider.overrideWithValue(MemoryWearLogRepository()),
+        wearLogRepositoryProvider.overrideWithValue(
+          wearLogRepository ?? MemoryWearLogRepository(),
+        ),
         stylistWeatherProvider.overrideWithValue('28°C humid'),
         stylistWeatherBadgeProvider.overrideWithValue('28°C · Humid'),
         ...overrides,
@@ -111,7 +114,8 @@ void main() {
     });
 
     testWidgets('06 → 06a → 07 → 07a mencatat look', (tester) async {
-      await pumpStylist(tester);
+      final wearLogs = MemoryWearLogRepository();
+      await pumpStylist(tester, wearLogRepository: wearLogs);
 
       await tester.ensureVisible(find.byKey(const ValueKey('stylist-start')));
       await tester.pumpAndSettle();
@@ -143,10 +147,8 @@ void main() {
       expect(find.textContaining('Look logged · 4 pieces'), findsOneWidget);
       expect(find.text('Worn today'), findsOneWidget);
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(FitInApp)),
-      );
-      expect(container.read(wearLogProvider).value?.length, 4);
+      expect(wearLogs.saveCount, greaterThan(0));
+      expect((await wearLogs.load()).length, 4);
     });
 
     testWidgets('ready < 3 menampilkan state khusus', (tester) async {

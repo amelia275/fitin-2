@@ -111,6 +111,21 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | CTA | `Restyle them` → `/stylist?from=idle`; `Open my closet` → `/closet` | menyiapkan prefilter Stylist (R-7.5) saat part Stylist dikerjakan |
 | Waktu | `insightsNowProvider` bisa dioverride supaya test & pratinjau deterministik | menghindari angka berubah setiap hari |
 
+## Part 7 — AI Stylist 06 / 06a / 07 / 07a (21 Nov 2026)
+
+| Area | Keputusan | Alasan / deviasi |
+|---|---|---|
+| Sumber | `StylistEngine` deterministik di klien, skor mengikuti bobot PRD §8.4 | belum ada LLM/endpoint; antarmuka provider bisa diganti server |
+| Cuaca | `stylistWeatherProvider` = `28°C humid` (mock) | PRD §8.6 meminta proxy Open-Meteo di server |
+| Jumlah look | 4 look (`LOOK 01 OF 4` + opsi 02/03/04) | copy Figma menulis `OF 3`, tetapi frame 07 menampilkan 3 kartu alternatif (= 4 look total) |
+| Komposisi | 4 potong per look: atasan, bawahan, sepatu, tas (fallback outerwear) | mengikuti flat-lay 2×2 di 07 |
+| Progres | 4 langkah dengan jeda minimal 1.8 s (R-5.4); timer dihentikan setelah selesai | 06a harus terbaca, tetapi tidak boleh menggantung `pumpAndSettle` di test |
+| `Not this one` | Mengganti look dari daftar yang sudah dihitung; habis → `Ask again` | R-5.7: tidak memanggil ulang engine |
+| `Wear this today` | `markWorn` untuk 4 item + 4 baris `WearLog` dengan saling sebagai companion; toast 07a | R-5.6; aturan cuci tetap dipakai `closetProvider` |
+| `Reuse` | `StylistSessionStore` menyimpan brief & look terakhir di memori | tombol `Reuse` di 06 harus langsung memakai look terakhir |
+| Ready < 3 | State khusus `Wash N pieces first` + CTA Closet | R-5.8; belum ada frame Figma untuk state ini |
+| Route | `/stylist/session` (06a → 07 → 07a) di luar shell dengan brief lewat `extra` | seluruh alur memakai layar penuh |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).
