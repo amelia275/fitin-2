@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClosetController;
+use App\Http\Controllers\Api\V1\HomeController;
+use App\Http\Controllers\Api\V1\InsightsController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\StylistController;
 use App\Http\Controllers\Api\V1\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +31,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/', [ProfileController::class, 'show']);
         Route::patch('/', [ProfileController::class, 'update']);
     });
+
+    Route::get('/home', [HomeController::class, 'index']);
+    Route::get('/insights', [InsightsController::class, 'index']);
+    Route::get('/stylist/weather', [StylistController::class, 'weather']);
+    Route::post('/stylist/compose', [StylistController::class, 'compose']);
 
     Route::prefix('closet')->group(function (): void {
         Route::get('/', [ClosetController::class, 'index']);

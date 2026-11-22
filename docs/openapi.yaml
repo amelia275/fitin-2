@@ -1,0 +1,237 @@
+openapi: 3.0.3
+info:
+  title: FitIn API
+  version: 1.0.0
+  description: REST API FitIn (Laravel). Base URL lokal: http://127.0.0.1:8000/api/v1
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+    description: Lokal (php artisan serve)
+  - url: http://fitin.test/api/v1
+    description: Laragon vhost
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Daftar akun baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                password_confirmation: { type: string }
+      responses:
+        '201': { description: User + token }
+        '422': { description: Validasi gagal }
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Masuk dengan email & kata sandi
+      responses:
+        '200': { description: User + token }
+        '422': { description: Kredensial salah }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: User yang sedang masuk
+      responses:
+        '200': { description: User }
+        '401': { description: Token tidak valid }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Cabut token aktif
+      responses:
+        '200': { description: Signed out }
+  /profile:
+    get:
+      tags: [Profile]
+      summary: Profil + statistik 42/86/3
+      responses:
+        '200': { description: Profil }
+    patch:
+      tags: [Profile]
+      summary: Update profil & preferensi
+      responses:
+        '200': { description: Profil terbaru }
+        '422': { description: Validasi gagal }
+  /home:
+    get:
+      tags: [Home]
+      summary: Konten Home (hero, stats, wishlist, recent)
+      responses:
+        '200': { description: Home feed }
+  /closet:
+    get:
+      tags: [Closet]
+      summary: Daftar item (filter category, status, search)
+      parameters:
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: status, schema: { type: string } }
+        - { in: query, name: search, schema: { type: string } }
+      responses:
+        '200': { description: Item + meta paginasi }
+    post:
+      tags: [Closet]
+      summary: Tambah item
+      responses:
+        '201': { description: Item baru }
+  /closet/summary:
+    get:
+      tags: [Closet]
+      summary: Ringkasan status (total/ready/needs_wash/in_laundry)
+      responses:
+        '200': { description: Angka status }
+  /closet/{item}:
+    parameters:
+      - { in: path, name: item, required: true, schema: { type: integer } }
+    get:
+      tags: [Closet]
+      summary: Detail item
+      responses:
+        '200': { description: Item }
+        '403': { description: Bukan milik user }
+    patch:
+      tags: [Closet]
+      summary: Update item
+      responses:
+        '200': { description: Item terbaru }
+    delete:
+      tags: [Closet]
+      summary: Hapus item + wear log
+      responses:
+        '200': { description: Item removed }
+  /closet/{item}/wear:
+    post:
+      tags: [Closet]
+      summary: Catat pemakaian & update status cuci
+      parameters:
+        - { in: path, name: item, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Item terbaru }
+  /closet/{item}/wash:
+    post:
+      tags: [Closet]
+      summary: Tandai dicuci
+      parameters:
+        - { in: path, name: item, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Item ready }
+  /closet/{item}/photos:
+    post:
+      tags: [Closet]
+      summary: Upload foto privat
+      parameters:
+        - { in: path, name: item, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo: { type: string, format: binary }
+                color_hex: { type: string }
+      responses:
+        '201': { description: Foto tersimpan }
+  /wishlist:
+    get:
+      tags: [Wishlist]
+      summary: Daftar save (filter verdict)
+      responses:
+        '200': { description: Save + paginasi }
+    post:
+      tags: [Wishlist]
+      summary: Simpan item baru
+      responses:
+        '201': { description: Save baru }
+  /wishlist/check:
+    post:
+      tags: [Wishlist]
+      summary: Cek verdict tanpa menyimpan
+      responses:
+        '200': { description: Verdict + evidence }
+        '422': { description: Validasi gagal }
+  /wishlist/{item}:
+    parameters:
+      - { in: path, name: item, required: true, schema: { type: integer } }
+    get:
+      tags: [Wishlist]
+      summary: Detail save
+      responses:
+        '200': { description: Save }
+    patch:
+      tags: [Wishlist]
+      summary: Update (kept_anyway, verdict)
+      responses:
+        '200': { description: Save terbaru }
+    delete:
+      tags: [Wishlist]
+      summary: Hapus save
+      responses:
+        '200': { description: Save removed }
+  /wishlist/{item}/buy:
+    post:
+      tags: [Wishlist]
+      summary: Beli — pindahkan ke closet
+      parameters:
+        - { in: path, name: item, required: true, schema: { type: integer } }
+      responses:
+        '201': { description: Item + summary }
+  /insights:
+    get:
+      tags: [Insights]
+      summary: Ringkasan Insight (opsional ?month=YYYY-MM)
+      parameters:
+        - { in: query, name: month, schema: { type: string, example: '2026-11' } }
+      responses:
+        '200': { description: Insight }
+  /stylist/weather:
+    get:
+      tags: [Stylist]
+      summary: Konteks cuaca
+      responses:
+        '200': { description: Cuaca }
+  /stylist/compose:
+    post:
+      tags: [Stylist]
+      summary: Susun 4 look dari item ready
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [brief]
+              properties:
+                brief: { type: string }
+                mood: { type: string, enum: [minimal, classic, street, romantic] }
+      responses:
+        '200': { description: Daftar look }
+        '422': { description: Validasi gagal }
+  /media:
+    get:
+      tags: [Media]
+      security: []
+      summary: Streaming foto privat via signed URL
+      parameters:
+        - { in: query, name: path, required: true, schema: { type: string } }
+        - { in: query, name: signature, required: true, schema: { type: string } }
+      responses:
+        '200': { description: File gambar }
+        '403': { description: Tanda tangan tidak valid }
+        '404': { description: File tidak ada }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token

@@ -19,6 +19,7 @@ class UploadPhotoRequest extends FormRequest
     {
         return [
             'photo' => ['required', 'file', 'image', 'max:8192'],
+            'color_hex' => ['nullable', 'string', 'max:9'],
         ];
     }
 }

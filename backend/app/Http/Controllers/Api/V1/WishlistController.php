@@ -9,6 +9,7 @@ use App\Http\Resources\ItemResource;
 use App\Http\Resources\WishlistItemResource;
 use App\ItemSource;
 use App\ItemStatus;
+use App\Jobs\ComputeMonthlyInsights;
 use App\Models\Item;
 use App\Models\WishlistItem;
 use App\Services\WishlistChecker;
@@ -114,6 +115,7 @@ class WishlistController extends Controller
         ]);
 
         $item->update(['purchased_at' => now(), 'item_id' => $newItem->id]);
+        ComputeMonthlyInsights::dispatch($item->user_id, now()->format('Y-m'));
 
         return response()->json([
             'item' => ItemResource::make($newItem->load('category'))->resolve(),

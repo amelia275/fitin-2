@@ -10,6 +10,8 @@ use App\Http\Requests\Api\V1\UploadPhotoRequest;
 use App\Http\Resources\ItemResource;
 use App\ItemSource;
 use App\ItemStatus;
+use App\Jobs\ComputeMonthlyInsights;
+use App\Jobs\ProcessItemPhoto;
 use App\Models\Item;
 use App\Models\ItemPhoto;
 use App\Models\Wear;
@@ -122,6 +124,7 @@ class ClosetController extends Controller
             'client_event_id' => $request->string('client_event_id')->toString() ?: Str::uuid()->toString(),
         ]);
         $washStatus->afterWear($item);
+        ComputeMonthlyInsights::dispatch($request->user()->id, now()->format('Y-m'));
 
         return ItemResource::make($item->load('category'));
     }
@@ -148,6 +151,7 @@ class ClosetController extends Controller
             'is_primary' => true,
         ]);
         $item->update(['photo_path' => $path, 'photo_thumb_path' => $path]);
+        ProcessItemPhoto::dispatch($item->id, $path, $request->string('color_hex')->toString() ?: null);
 
         return ItemResource::make($item->load('category'))
             ->response()

@@ -144,10 +144,12 @@ class DemoSeeder extends Seeder
      */
     private function seedWears(User $user, Collection $items): void
     {
+        // 3 item terakhir sengaja tidak dipakai supaya muncul sebagai idle.
+        $wornItems = $items->take($items->count() - 3)->values();
         for ($i = 0; $i < 86; $i++) {
             Wear::create([
                 'user_id' => $user->id,
-                'item_id' => $items[$i % $items->count()]->id,
+                'item_id' => $wornItems[$i % $wornItems->count()]->id,
                 'worn_on' => now()->subDays($i % 18)->toDateString(),
                 'client_event_id' => 'seed-wear-'.$i,
             ]);

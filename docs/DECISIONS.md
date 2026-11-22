@@ -205,6 +205,18 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Deviasi | Upload foto belum strip EXIF/resize (butuh `intervention/image`, belum dipasang); scope user masih eksplisit di query, bukan global scope |
 | Verifikasi | 30/30 test PHPUnit lulus (110 assertions), Pint bersih, 23 route aktif, smoke test summary/check sukses |
 
+## Backend B4 — Home, Insights, Stylist, job & OpenAPI (22 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Endpoint | `GET /home`, `GET /insights?month=`, `GET /stylist/weather`, `POST /stylist/compose` |
+| Service | `InsightsService`, `StylistEngine`, `WeatherProvider` (mock 28°C humid, PRD §8.6 butuh proxy Open-Meteo) |
+| Job | `ComputeMonthlyInsights` (dipicu wear & buy), `ProcessItemPhoto` (upload), `ComputeWishlistVerdict` (siap dipakai checker async) |
+| Queue | Driver `database`; snapshot insight disimpan di `insight_snapshots` |
+| Seed | 3 item terakhir sengaja tidak dipakai agar `idle_items` = 3 sesuai desain |
+| OpenAPI | `dedoc/scramble` disetujui tetapi gagal dipasang (packagist timeout); fallback spesifikasi manual di `docs/openapi.yaml` |
+| Verifikasi | 36/36 test PHPUnit lulus (141 assertions), Pint bersih, 27 route, smoke test home/insights/stylist sukses |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).
