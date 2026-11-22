@@ -181,6 +181,17 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | CORS | Origin Flutter web `localhost:8080`, `127.0.0.1:8080`, dan `fitin.test` |
 | Verifikasi | 6/6 test PHPUnit lulus; Pint bersih; smoke test register → me → login sukses di `http://127.0.0.1:8000` |
 
+## Backend B2 — Profil & DemoSeeder (22 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Schema | 10 migration baru: categories, items, item_photos, wears, look_sets, looks, look_items, wishlist_items, insight_snapshots, kolom profil di users |
+| Enum | `ItemStatus`, `ItemSource`, `WishlistVerdict`, `LookSetStatus` (key TitleCase sesuai AGENTS.md) |
+| Model | 9 model + factory untuk Category/Item/Wear/WishlistItem; user punya relasi items/wears/wishlistItems |
+| DemoSeeder | User Ayu + 42 item (28/9/5, 5 kategori), 86 wear/18 hari, 12 look (3 set × 4), 3 save, 1 insight snapshot; bisa dijalankan ulang |
+| Endpoint | `GET`/`PATCH /api/v1/profile` (Sanctum), statistik 42/86/3 dihitung dari DB |
+| Verifikasi | 14/14 test PHPUnit lulus (61 assertions), Pint bersih, seeder MySQL sukses, smoke test profil via API sukses |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).
