@@ -12,6 +12,17 @@ final insightsCalculatorProvider = Provider<InsightsCalculator>(
   (ref) => const InsightsCalculator(),
 );
 
+/// 0 = bulan ini, 1 = bulan lalu. Bisa diganti lewat dropdown di 09.
+class InsightsPeriodNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void set(int offset) => state = offset;
+}
+
+final insightsPeriodOffsetProvider =
+    NotifierProvider<InsightsPeriodNotifier, int>(InsightsPeriodNotifier.new);
+
 /// Ringkasan 09. `null` = data closet/wear log masih dimuat.
 ///
 /// PRD R-7.7 meminta agregasi di server; untuk sekarang klien menghitung dari
@@ -22,11 +33,16 @@ final insightsProvider = Provider<InsightsSummary?>((ref) {
   final logsAsync = ref.watch(wearLogProvider);
   if (logsAsync.isLoading) return null;
 
+  final today = ref.watch(insightsNowProvider);
+  final offset = ref.watch(insightsPeriodOffsetProvider);
+  final day = today.day > 28 ? 28 : today.day;
+  final now = DateTime(today.year, today.month - offset, day);
+
   return ref
       .watch(insightsCalculatorProvider)
       .calculate(
         items: ref.watch(closetItemsProvider),
         logs: logsAsync.value ?? const [],
-        now: ref.watch(insightsNowProvider),
+        now: now,
       );
 });

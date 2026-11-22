@@ -23,10 +23,15 @@ class InsightsScreen extends ConsumerWidget {
     final summary = ref.watch(insightsProvider);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final locale = Localizations.localeOf(context).languageCode;
-    final previousMonth = previousMonthName(
-      ref.read(insightsNowProvider),
-      locale: locale,
-    );
+    final offset = ref.watch(insightsPeriodOffsetProvider);
+    final today = ref.read(insightsNowProvider);
+    final day = today.day > 28 ? 28 : today.day;
+    final effectiveNow = DateTime(today.year, today.month - offset, day);
+    final periodLabel = offset == 0 ? l.insightsThisMonth : l.insightsLastMonth;
+    final periodSection = offset == 0
+        ? l.insightsPeriodThisMonth
+        : l.insightsPeriodLastMonth;
+    final previousMonth = previousMonthName(effectiveNow, locale: locale);
 
     return SafeArea(
       bottom: false,
@@ -48,32 +53,106 @@ class InsightsScreen extends ConsumerWidget {
                     style: AppType.title.copyWith(color: AppColors.ink2),
                   ),
                 ),
-                Container(
-                  height: 30,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: AppColors.border2),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l.insightsThisMonth,
-                        style: AppType.cardDetail.copyWith(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.ink4,
+                Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    key: const ValueKey('insights-period'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () async {
+                      final chosen = await showModalBottomSheet<int>(
+                        context: context,
+                        useRootNavigator: true,
+                        backgroundColor: Colors.transparent,
+                        barrierColor: AppColors.scrim38,
+                        builder: (sheetContext) => Container(
+                          padding: EdgeInsets.fromLTRB(
+                            24,
+                            12,
+                            24,
+                            22 + MediaQuery.paddingOf(sheetContext).bottom,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(24),
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final option in [0, 1]) ...[
+                                Semantics(
+                                  button: true,
+                                  child: GestureDetector(
+                                    key: ValueKey('insights-period-$option'),
+                                    onTap: () =>
+                                        Navigator.of(sheetContext).pop(option),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 14,
+                                      ),
+                                      child: Text(
+                                        option == 0
+                                            ? AppLocalizations.of(sheetContext)
+                                                  .insightsThisMonth
+                                            : AppLocalizations.of(sheetContext)
+                                                  .insightsLastMonth,
+                                        style: AppType.body.copyWith(
+                                          fontSize: 14,
+                                          color: AppColors.ink2,
+                                          fontWeight: option == offset
+                                              ? FontWeight.w600
+                                              : FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (option == 0)
+                                  const Divider(
+                                    height: 1,
+                                    color: AppColors.border5,
+                                  ),
+                              ],
+                            ],
+                          ),
                         ),
+                      );
+                      if (chosen != null) {
+                        ref
+                            .read(insightsPeriodOffsetProvider.notifier)
+                            .set(chosen);
+                      }
+                    },
+                    child: Container(
+                      height: 30,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: AppColors.border2),
                       ),
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.keyboard_arrow_down,
-                        size: 12,
-                        color: AppColors.label2,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            periodLabel,
+                            style: AppType.cardDetail.copyWith(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.ink4,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 12,
+                            color: AppColors.label2,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -87,9 +166,16 @@ class InsightsScreen extends ConsumerWidget {
             if (summary == null)
               const _InsightsLoading()
             else if (summary.isEmpty)
-              _InsightsEmpty(previousMonth: previousMonth)
+              _InsightsEmpty(
+                previousMonth: previousMonth,
+                periodLabel: periodSection,
+              )
             else ...[
-              _OverviewCard(summary: summary, previousMonth: previousMonth),
+              _OverviewCard(
+                summary: summary,
+                previousMonth: previousMonth,
+                periodLabel: periodSection,
+              ),
               const SizedBox(height: 20),
               SectionLabel(
                 l.insightsMostWorn,
@@ -121,10 +207,15 @@ class InsightsScreen extends ConsumerWidget {
 }
 
 class _OverviewCard extends StatelessWidget {
-  const _OverviewCard({required this.summary, required this.previousMonth});
+  const _OverviewCard({
+    required this.summary,
+    required this.previousMonth,
+    required this.periodLabel,
+  });
 
   final InsightsSummary summary;
   final String previousMonth;
+  final String periodLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +240,7 @@ class _OverviewCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l.insightsPeriodThisMonth,
+                  periodLabel,
                   style: AppType.sectionLabel.copyWith(
                     fontSize: 9.5,
                     color: AppColors.label1,
@@ -538,9 +629,13 @@ class _IdleCard extends StatelessWidget {
 
 /// 09a — belum ada pemakaian tercatat bulan ini.
 class _InsightsEmpty extends StatelessWidget {
-  const _InsightsEmpty({required this.previousMonth});
+  const _InsightsEmpty({
+    required this.previousMonth,
+    required this.periodLabel,
+  });
 
   final String previousMonth;
+  final String periodLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -563,7 +658,7 @@ class _InsightsEmpty extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      l.insightsPeriodThisMonth,
+                      periodLabel,
                       style: AppType.sectionLabel.copyWith(
                         fontSize: 9.5,
                         color: AppColors.support1,

@@ -402,6 +402,9 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
               height: 220,
               child: GridView.count(
                 crossAxisCount: 2,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 169 / 106,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   for (final item in look.items)

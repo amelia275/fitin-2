@@ -154,10 +154,29 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  _TopButton(
-                    key: const ValueKey('profile-back'),
-                    label: l.profileBack.toUpperCase(),
-                    onTap: () => _back(context),
+                  Semantics(
+                    button: true,
+                    label: l.profileBack,
+                    child: GestureDetector(
+                      key: const ValueKey('profile-back'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _back(context),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface3,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.border5),
+                        ),
+                        child: const Icon(
+                          Icons.chevron_left,
+                          size: 20,
+                          color: AppColors.ink3,
+                        ),
+                      ),
+                    ),
                   ),
                   const Spacer(),
                   _TopButton(

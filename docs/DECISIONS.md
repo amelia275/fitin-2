@@ -159,6 +159,16 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Profile | Label `Notifications` sekarang membuka halaman pengaturan, toggle tetap tersedia | akses cepat + pengaturan lengkap |
 | Offline | `OfflineBanner` di `AppShell` memakai `isOfflineProvider` (default online) | R-2.5; flag bisa dinyalakan dari pengaturan untuk pratinjau |
 
+## Perbaikan setelah uji Chrome (22 Nov 2026)
+
+| Masalah | Perbaikan |
+|---|---|
+| Flat-lay 07 baris kedua terpotong | `GridView.count` memakai `childAspectRatio: 169/106` + spacing 8, mengikuti ukuran sel Figma 169×106 |
+| `Wear this today` error di web | `WearLog.newId()` memakai `0xFFFFFFFF`; `1 << 32` menjadi 0 pada kompilasi JavaScript sehingga `Random.nextInt` melempar `RangeError` |
+| Gap besar antara quick brief & style mood di 06 | Grid brief diganti dua `Row` dengan kartu tinggi tetap 72 px |
+| Dropdown `This month` pasif | Period sheet `This month`/`Last month` + `insightsPeriodOffsetProvider`; ringkasan dihitung ulang untuk bulan terpilih |
+| Teks `HOME` di 12 membingungkan | Kembali ke Home memakai tombol panah bulat (`chevron_left`) seperti breadcrumb layar lain |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

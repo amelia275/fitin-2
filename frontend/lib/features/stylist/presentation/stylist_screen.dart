@@ -230,21 +230,51 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
               // Quick briefs
               SectionTitle(l.stylistQuickBriefs.toUpperCase()),
               const SizedBox(height: 8),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 14,
-                childAspectRatio: 166 / 72,
+              Column(
                 children: [
-                  for (var i = 0; i < briefs.length; i++)
-                    _BriefCard(
-                      key: ValueKey('stylist-brief-$i'),
-                      option: briefs[i],
-                      selected: _selectedBrief == i,
-                      onTap: () => setState(() => _selectedBrief = i),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _BriefCard(
+                          key: const ValueKey('stylist-brief-0'),
+                          option: briefs[0],
+                          selected: _selectedBrief == 0,
+                          onTap: () => setState(() => _selectedBrief = 0),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: _BriefCard(
+                          key: const ValueKey('stylist-brief-1'),
+                          option: briefs[1],
+                          selected: _selectedBrief == 1,
+                          onTap: () => setState(() => _selectedBrief = 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _BriefCard(
+                          key: const ValueKey('stylist-brief-2'),
+                          option: briefs[2],
+                          selected: _selectedBrief == 2,
+                          onTap: () => setState(() => _selectedBrief = 2),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: _BriefCard(
+                          key: const ValueKey('stylist-brief-3'),
+                          option: briefs[3],
+                          selected: _selectedBrief == 3,
+                          onTap: () => setState(() => _selectedBrief = 3),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -465,41 +495,44 @@ class _BriefCard extends StatelessWidget {
       selected: selected,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.surface4 : const Color(0xFFF5EEE7),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(
-              color: selected ? AppColors.accent5 : AppColors.accent5,
+        child: SizedBox(
+          height: 72,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.surface4 : const Color(0xFFF5EEE7),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: selected ? AppColors.accent5 : AppColors.accent5,
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                option.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppType.cardDetail.copyWith(
-                  fontSize: 12.5,
-                  height: 17 / 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF49372F),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  option.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.cardDetail.copyWith(
+                    fontSize: 12.5,
+                    height: 17 / 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF49372F),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                option.detail,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppType.cardDetail.copyWith(
-                  fontSize: 10.5,
-                  color: const Color(0xFF76685D),
+                const SizedBox(height: 2),
+                Text(
+                  option.detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.cardDetail.copyWith(
+                    fontSize: 10.5,
+                    color: const Color(0xFF76685D),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -532,6 +532,8 @@
   "insightsHeading": "Wear Insights",
   "insightsSupport": "A closer look at how you use your wardrobe.",
   "insightsThisMonth": "This month",
+  "insightsLastMonth": "Last month",
+  "insightsPeriodLastMonth": "LAST MONTH",
   "insightsPeriodThisMonth": "THIS MONTH",
   "insightsNoDataYet": "NO DATA YET",
   "insightsLooksWorn": "looks worn",

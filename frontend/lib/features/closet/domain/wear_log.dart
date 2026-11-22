@@ -34,7 +34,9 @@ class WearLog {
   /// Id unik per perangkat, cukup untuk idempotensi sebelum ada server.
   static String newId() {
     final stamp = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
-    final noise = _random.nextInt(1 << 32).toRadixString(36);
+    // `1 << 32` menjadi 0 saat dikompilasi ke JavaScript (bitwise 32-bit),
+    // jadi pakai literal untuk tetap valid di web.
+    final noise = _random.nextInt(0xFFFFFFFF).toRadixString(36);
     return '$stamp-$noise';
   }
 

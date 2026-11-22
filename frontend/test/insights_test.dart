@@ -130,6 +130,24 @@ void main() {
       expect(find.text('Restyle them'), findsOneWidget);
     });
 
+    testWidgets('dropdown periode bisa mengganti ke bulan lalu', (
+      tester,
+    ) async {
+      final items = seedCloset(now: _now);
+      await pumpInsights(tester, logs: seedWearLogs(_now, items));
+
+      expect(find.text('This month'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('insights-period')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Last month'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('insights-period-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Last month'), findsOneWidget);
+      expect(find.text('LAST MONTH'), findsOneWidget);
+    });
+
     testWidgets('belum ada log menampilkan 09a', (tester) async {
       await pumpInsights(tester, logs: const []);
 
