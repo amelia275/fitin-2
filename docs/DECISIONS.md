@@ -169,6 +169,18 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Dropdown `This month` pasif | Period sheet `This month`/`Last month` + `insightsPeriodOffsetProvider`; ringkasan dihitung ulang untuk bulan terpilih |
 | Teks `HOME` di 12 membingungkan | Kembali ke Home memakai tombol panah bulat (`chevron_left`) seperti breadcrumb layar lain |
 
+## Backend B1 — Skeleton & auth (22 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Versi | Laravel 13.11 / framework 13.43, PHP 8.3.33, MySQL 8.4.3 (PRD menulis minimal 12 — versi baru dipakai karena tersedia) |
+| Laravel Boost | Dipasang sesuai `AGENTS.md`; konvensi PHP/Pint/PHPUnit diikuti |
+| Environment | `extension=zip` diaktifkan, MySQL di-start langsung, database `fitin` dibuat, `.env` memakai MySQL |
+| API | Prefix `api/v1`; `POST auth/register`, `auth/login`, `GET auth/me`, `POST auth/logout` (Sanctum bearer) |
+| Validasi | `RegisterRequest`, `LoginRequest`, `UserResource`; `User` memakai `HasApiTokens` |
+| CORS | Origin Flutter web `localhost:8080`, `127.0.0.1:8080`, dan `fitin.test` |
+| Verifikasi | 6/6 test PHPUnit lulus; Pint bersih; smoke test register → me → login sukses di `http://127.0.0.1:8000` |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).
