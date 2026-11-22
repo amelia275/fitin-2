@@ -192,6 +192,19 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Endpoint | `GET`/`PATCH /api/v1/profile` (Sanctum), statistik 42/86/3 dihitung dari DB |
 | Verifikasi | 14/14 test PHPUnit lulus (61 assertions), Pint bersih, seeder MySQL sukses, smoke test profil via API sukses |
 
+## Backend B3 — Closet, Wishlist & media privat (22 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Closet | `GET /closet`, `/summary`, `POST`, `GET/PATCH/DELETE /{item}`, `POST /{item}/wear`, `/wash`, `/photos` |
+| Wishlist | `GET`, `POST`, `POST /check`, `GET/PATCH/DELETE /{item}`, `POST /{item}/buy` |
+| Checker | `WishlistChecker` rule-based: kategori dari nama, near-duplicate, pairing, baseline CPW per kategori; teks evidence siap tampil |
+| Media | Disk `local` = `storage/app/private`; URL bertanda tangan 15 menit lewat `URL::temporarySignedRoute`, middleware `signed`; path di luar `photos/` ditolak |
+| Service | `WashStatusService`, `CostPerWearService`, `ColorNamer`, `MediaUrlService`, `WishlistChecker` |
+| Policy | `ItemPolicy` & `WishlistItemPolicy` menolak akses lintas user (IDOR dicegah di controller) |
+| Deviasi | Upload foto belum strip EXIF/resize (butuh `intervention/image`, belum dipasang); scope user masih eksplisit di query, bukan global scope |
+| Verifikasi | 30/30 test PHPUnit lulus (110 assertions), Pint bersih, 23 route aktif, smoke test summary/check sukses |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

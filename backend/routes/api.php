@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ClosetController;
+use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function (): void {
@@ -10,6 +13,10 @@ Route::prefix('auth')->group(function (): void {
         Route::post('/login', [AuthController::class, 'login']);
     });
 });
+
+Route::get('/media', [MediaController::class, 'show'])
+    ->middleware('signed')
+    ->name('api.v1.media.show');
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::prefix('auth')->group(function (): void {
@@ -20,5 +27,27 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::prefix('profile')->group(function (): void {
         Route::get('/', [ProfileController::class, 'show']);
         Route::patch('/', [ProfileController::class, 'update']);
+    });
+
+    Route::prefix('closet')->group(function (): void {
+        Route::get('/', [ClosetController::class, 'index']);
+        Route::get('/summary', [ClosetController::class, 'summary']);
+        Route::post('/', [ClosetController::class, 'store']);
+        Route::get('/{item}', [ClosetController::class, 'show']);
+        Route::patch('/{item}', [ClosetController::class, 'update']);
+        Route::delete('/{item}', [ClosetController::class, 'destroy']);
+        Route::post('/{item}/wear', [ClosetController::class, 'wear']);
+        Route::post('/{item}/wash', [ClosetController::class, 'wash']);
+        Route::post('/{item}/photos', [ClosetController::class, 'uploadPhoto']);
+    });
+
+    Route::prefix('wishlist')->group(function (): void {
+        Route::get('/', [WishlistController::class, 'index']);
+        Route::post('/check', [WishlistController::class, 'check']);
+        Route::post('/', [WishlistController::class, 'store']);
+        Route::get('/{item}', [WishlistController::class, 'show']);
+        Route::patch('/{item}', [WishlistController::class, 'update']);
+        Route::delete('/{item}', [WishlistController::class, 'destroy']);
+        Route::post('/{item}/buy', [WishlistController::class, 'buy']);
     });
 });

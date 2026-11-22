@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\LogWearRequest;
+use App\Http\Requests\Api\V1\StoreItemRequest;
+use App\Http\Requests\Api\V1\UpdateItemRequest;
+use App\Http\Requests\Api\V1\UploadPhotoRequest;
+use App\Http\Resources\ItemResource;
+use App\ItemSource;
+use App\ItemStatus;
+use App\Models\Item;
+use App\Models\ItemPhoto;
+use App\Models\Wear;
+use App\Services\ColorNamer;
+use App\Services\WashStatusService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Str;
+
+class ClosetController extends Controller
+{
+    use AuthorizesRequests;
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $query = Item::where('user_id', $request->user()->id)
+            ->with('category');
+
+        if ($request->filled('category')) {
+            $query->whereHas('category', fn ($builder) => $builder->where('slug', $request->string('category')->toString()));
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status')->toString());
+        }
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%'.$request->string('search')->toString().'%');
+        }
+
+        return ItemResource::collection($query->orderByDesc('added_at')->paginate(20));
+    }
+
+    public function summary(Request $request): JsonResponse
+    {
+        $items = Item::where('user_id', $request->user()->id)->get();
+
+        return response()->json([
+            'total' => $items->count(),
+            'ready' => $items->where('status', ItemStatus::Ready)->count(),
+            'needs_wash' => $items->where('status', ItemStatus::NeedsWash)->count(),
+            'in_laundry' => $items->where('status', ItemStatus::InLaundry)->count(),
+        ]);
+    }
+
+    public function store(StoreItemRequest $request): JsonResponse
+    {
+        $this->authorize('create', Item::class);
+
+        $hex = $request->string('color_hex')->toString();
+        $colorName = $request->string('color_name')->toString();
+        if ($hex !== '' && $colorName === '') {
+            $colorName = app(ColorNamer::class)->name($hex);
+        }
+
+        $item = Item::create([
+            'user_id' => $request->user()->id,
+            'category_id' => $request->integer('category_id'),
+            'name' => $request->string('name')->toString(),
+            'brand' => $request->input('brand'),
+            'price' => $request->input('price'),
+            'color_hex' => $hex === '' ? null : $hex,
+            'color_name' => $colorName === '' ? null : $colorName,
+            'status' => $request->input('status', ItemStatus::Ready->value),
+            'source' => ItemSource::Photo,
+            'added_at' => now(),
+        ]);
+
+        return ItemResource::make($item->load('category'))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(Item $item): ItemResource
+    {
+        $this->authorize('view', $item);
+
+        return ItemResource::make($item->load('category'));
+    }
+
+    public function update(UpdateItemRequest $request, Item $item): ItemResource
+    {
+        $this->authorize('update', $item);
+        $item->update($request->validated());
+
+        return ItemResource::make($item->load('category'));
+    }
+
+    public function destroy(Item $item): JsonResponse
+    {
+        $this->authorize('delete', $item);
+        Wear::where('item_id', $item->id)->delete();
+        $item->delete();
+
+        return response()->json(['message' => 'Item removed']);
+    }
+
+    public function wear(
+        LogWearRequest $request,
+        Item $item,
+        WashStatusService $washStatus,
+    ): ItemResource {
+        $this->authorize('wear', $item);
+
+        Wear::create([
+            'user_id' => $request->user()->id,
+            'item_id' => $item->id,
+            'worn_on' => $request->input('worn_on', now()->toDateString()),
+            'note' => $request->input('note'),
+            'client_event_id' => $request->string('client_event_id')->toString() ?: Str::uuid()->toString(),
+        ]);
+        $washStatus->afterWear($item);
+
+        return ItemResource::make($item->load('category'));
+    }
+
+    public function wash(Item $item, WashStatusService $washStatus): ItemResource
+    {
+        $this->authorize('wash', $item);
+        $washStatus->markWashed($item);
+
+        return ItemResource::make($item->load('category'));
+    }
+
+    public function uploadPhoto(UploadPhotoRequest $request, Item $item): JsonResponse
+    {
+        $this->authorize('uploadPhoto', $item);
+
+        $path = $request->file('photo')->store(
+            'photos/'.$request->user()->id,
+            'local',
+        );
+        ItemPhoto::create([
+            'item_id' => $item->id,
+            'path' => $path,
+            'is_primary' => true,
+        ]);
+        $item->update(['photo_path' => $path, 'photo_thumb_path' => $path]);
+
+        return ItemResource::make($item->load('category'))
+            ->response()
+            ->setStatusCode(201);
+    }
+}

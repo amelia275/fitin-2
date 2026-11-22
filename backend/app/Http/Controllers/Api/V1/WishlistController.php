@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\CheckWishlistRequest;
+use App\Http\Requests\Api\V1\StoreWishlistRequest;
+use App\Http\Resources\ItemResource;
+use App\Http\Resources\WishlistItemResource;
+use App\ItemSource;
+use App\ItemStatus;
+use App\Models\Item;
+use App\Models\WishlistItem;
+use App\Services\WishlistChecker;
+use App\WishlistVerdict;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class WishlistController extends Controller
+{
+    use AuthorizesRequests;
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $query = WishlistItem::where('user_id', $request->user()->id);
+
+        if ($request->filled('verdict')) {
+            $query->where('verdict', $request->string('verdict')->toString());
+        }
+
+        return WishlistItemResource::collection(
+            $query->orderByDesc('created_at')->paginate(20),
+        );
+    }
+
+    public function check(
+        CheckWishlistRequest $request,
+        WishlistChecker $checker,
+    ): JsonResponse {
+        $result = $checker->check(
+            $request->validated(),
+            Item::where('user_id', $request->user()->id)->with('category')->get(),
+        );
+
+        return response()->json(['data' => $result]);
+    }
+
+    public function store(StoreWishlistRequest $request): JsonResponse
+    {
+        $this->authorize('create', WishlistItem::class);
+
+        $save = WishlistItem::create([
+            'user_id' => $request->user()->id,
+            'category_id' => $request->integer('category_id'),
+            'name' => $request->string('name')->toString(),
+            'price' => $request->input('price'),
+            'url' => $request->input('url'),
+            'color_name' => $request->input('color_name'),
+            'verdict' => $request->input('verdict', WishlistVerdict::Unchecked->value),
+            'checked_at' => $request->has('verdict') ? now() : null,
+        ]);
+
+        return WishlistItemResource::make($save->load('category'))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(WishlistItem $item): WishlistItemResource
+    {
+        $this->authorize('view', $item);
+
+        return WishlistItemResource::make($item->load('category'));
+    }
+
+    public function update(Request $request, WishlistItem $item): WishlistItemResource
+    {
+        $this->authorize('update', $item);
+        $data = $request->validate([
+            'kept_anyway' => ['sometimes', 'boolean'],
+            'verdict' => ['sometimes', 'in:worth_it,unchecked,skip'],
+        ]);
+        $item->update($data);
+
+        return WishlistItemResource::make($item->load('category'));
+    }
+
+    public function destroy(WishlistItem $item): JsonResponse
+    {
+        $this->authorize('delete', $item);
+        $item->delete();
+
+        return response()->json(['message' => 'Save removed']);
+    }
+
+    public function buy(WishlistItem $item): JsonResponse
+    {
+        $this->authorize('buy', $item);
+
+        $newItem = Item::create([
+            'user_id' => $item->user_id,
+            'category_id' => $item->category_id,
+            'name' => $item->name,
+            'brand' => $item->brand,
+            'price' => $item->price,
+            'color_hex' => $item->color_hex,
+            'color_name' => $item->color_name,
+            'photo_path' => $item->photo_path,
+            'status' => ItemStatus::Ready,
+            'source' => ItemSource::Purchase,
+            'wishlist_item_id' => $item->id,
+            'added_at' => now(),
+        ]);
+
+        $item->update(['purchased_at' => now(), 'item_id' => $newItem->id]);
+
+        return response()->json([
+            'item' => ItemResource::make($newItem->load('category'))->resolve(),
+            'summary' => [
+                'items' => Item::where('user_id', $item->user_id)->count(),
+                'saves' => WishlistItem::where('user_id', $item->user_id)
+                    ->whereNull('purchased_at')
+                    ->count(),
+            ],
+        ], 201);
+    }
+}
