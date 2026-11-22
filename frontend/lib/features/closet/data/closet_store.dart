@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:fitin_app/core/network/api_actions.dart';
+import 'package:fitin_app/core/network/api_config.dart';
+import 'package:fitin_app/core/network/api_providers.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
 import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
@@ -29,24 +32,34 @@ class ClosetNotifier extends AsyncNotifier<List<ClosetItem>> {
   List<ClosetItem> get _items => state.value ?? const [];
 
   /// Item baru selalu muncul di posisi teratas (PRD R-3.7).
-  void add(ClosetItem item) => _commit([item, ..._items]);
+  void add(ClosetItem item) {
+    _remote((actions) => actions.addItem(item));
+    _commit([item, ..._items]);
+  }
 
-  void remove(String id) => _commit([
-    for (final item in _items)
-      if (item.id != id) item,
-  ]);
+  void remove(String id) {
+    _remote((actions) => actions.removeItem(id));
+    _commit([
+      for (final item in _items)
+        if (item.id != id) item,
+    ]);
+  }
 
   /// Menyimpan hasil edit (05a) tanpa mengubah posisi di daftar.
   /// Tidak dinamai `update` karena `AsyncNotifier` sudah punya method itu.
-  void replace(ClosetItem item) => _commit([
-    for (final existing in _items)
-      if (existing.id == item.id) item else existing,
-  ]);
+  void replace(ClosetItem item) {
+    _remote((actions) => actions.updateItem(item));
+    _commit([
+      for (final existing in _items)
+        if (existing.id == item.id) item else existing,
+    ]);
+  }
 
   /// Mencatat pemakaian: wears +1, `wears_since_wash` +1, lalu status
   /// mengikuti ambang kategori (PRD §8.2). Item di laundry tidak berubah.
   void markWorn(String id, {DateTime? on}) {
     final at = on ?? DateTime.now();
+    _remote((actions) => actions.logWear(id, at));
     _commit([
       for (final item in _items)
         if (item.id == id) _afterWear(item, at) else item,
@@ -54,8 +67,10 @@ class ClosetNotifier extends AsyncNotifier<List<ClosetItem>> {
   }
 
   /// Kembali ke ready dan reset penghitung cuci (R-4.8).
-  void markWashed(String id) =>
-      _setStatus(id, ItemStatus.ready, resetWash: true);
+  void markWashed(String id) {
+    _remote((actions) => actions.markWashed(id));
+    _setStatus(id, ItemStatus.ready, resetWash: true);
+  }
 
   void moveToLaundry(String id) => _setStatus(id, ItemStatus.inLaundry);
 
@@ -78,6 +93,15 @@ class ClosetNotifier extends AsyncNotifier<List<ClosetItem>> {
   void _commit(List<ClosetItem> next) {
     state = AsyncData(next);
     unawaited(_save(next));
+  }
+
+  void _remote(Future<void> Function(ApiActions actions) action) {
+    if (!ApiConfig.isRemote) return;
+    unawaited(
+      action(
+        ref.read(apiActionsProvider),
+      ).catchError((Object error) => debugPrint('Aksi closet gagal: $error')),
+    );
   }
 
   Future<void> _save(List<ClosetItem> items) async {

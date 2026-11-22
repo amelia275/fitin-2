@@ -10,6 +10,7 @@ use App\Http\Resources\WishlistItemResource;
 use App\ItemSource;
 use App\ItemStatus;
 use App\Jobs\ComputeMonthlyInsights;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\WishlistItem;
 use App\Services\WishlistChecker;
@@ -31,8 +32,10 @@ class WishlistController extends Controller
             $query->where('verdict', $request->string('verdict')->toString());
         }
 
+        $perPage = min(100, max(1, $request->integer('per_page', 20)));
+
         return WishlistItemResource::collection(
-            $query->orderByDesc('created_at')->paginate(20),
+            $query->orderByDesc('created_at')->paginate($perPage),
         );
     }
 
@@ -54,7 +57,9 @@ class WishlistController extends Controller
 
         $save = WishlistItem::create([
             'user_id' => $request->user()->id,
-            'category_id' => $request->integer('category_id'),
+            'category_id' => $request->filled('category')
+                ? Category::where('slug', $request->string('category')->toString())->value('id')
+                : $request->integer('category_id'),
             'name' => $request->string('name')->toString(),
             'price' => $request->input('price'),
             'url' => $request->input('url'),

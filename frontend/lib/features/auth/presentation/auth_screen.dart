@@ -6,6 +6,8 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+import 'package:fitin_app/core/network/api_config.dart';
+import 'package:fitin_app/core/network/api_providers.dart';
 import 'package:fitin_app/core/widgets/primary_button.dart';
 import 'package:fitin_app/features/auth/application/auth_providers.dart';
 import 'package:fitin_app/features/auth/domain/auth_session.dart';
@@ -69,10 +71,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     required String email,
     required String name,
     AuthProviderKind provider = AuthProviderKind.email,
+    String? password,
+    bool register = false,
   }) async {
-    ref
-        .read(authProvider.notifier)
-        .signIn(email: email, name: name, provider: provider);
+    try {
+      if (ApiConfig.isRemote && register) {
+        await ref
+            .read(apiActionsProvider)
+            .register(name: name, email: email, password: password ?? '');
+      }
+      await ref
+          .read(authProvider.notifier)
+          .signIn(
+            email: email,
+            name: name,
+            provider: provider,
+            password: password,
+          );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.toString())));
+      return;
+    }
 
     // Tunggu build() selesai supaya update tidak ditimpa loading yang masih
     // berjalan saat auth dibuka pertama kali.
@@ -99,6 +121,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       name: _name.text.trim().isEmpty
           ? _email.text.trim().split('@').first
           : _name.text.trim(),
+      password: _password.text,
     );
   }
 
@@ -116,7 +139,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     });
     if (!emailOk || !nameOk || !passwordOk || !confirmOk) return;
 
-    _finish(email: _email.text.trim(), name: _name.text.trim());
+    _finish(
+      email: _email.text.trim(),
+      name: _name.text.trim(),
+      password: _password.text,
+      register: true,
+    );
   }
 
   void _sendReset() {

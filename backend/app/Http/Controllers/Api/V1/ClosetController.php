@@ -12,6 +12,7 @@ use App\ItemSource;
 use App\ItemStatus;
 use App\Jobs\ComputeMonthlyInsights;
 use App\Jobs\ProcessItemPhoto;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemPhoto;
 use App\Models\Wear;
@@ -42,7 +43,29 @@ class ClosetController extends Controller
             $query->where('name', 'like', '%'.$request->string('search')->toString().'%');
         }
 
-        return ItemResource::collection($query->orderByDesc('added_at')->paginate(20));
+        $perPage = min(100, max(1, $request->integer('per_page', 20)));
+
+        return ItemResource::collection(
+            $query->orderByDesc('added_at')->paginate($perPage),
+        );
+    }
+
+    public function wears(Request $request): JsonResponse
+    {
+        $logs = Wear::where('user_id', $request->user()->id)
+            ->orderByDesc('worn_on')
+            ->limit(500)
+            ->get()
+            ->map(fn (Wear $log) => [
+                'id' => $log->id,
+                'itemId' => $log->item_id,
+                'wornAt' => $log->worn_on?->toISOString(),
+                'occasion' => 'campus',
+                'companionItemIds' => [],
+                'note' => $log->note,
+            ]);
+
+        return response()->json(['data' => $logs]);
     }
 
     public function summary(Request $request): JsonResponse
@@ -69,7 +92,9 @@ class ClosetController extends Controller
 
         $item = Item::create([
             'user_id' => $request->user()->id,
-            'category_id' => $request->integer('category_id'),
+            'category_id' => $request->filled('category')
+                ? Category::where('slug', $request->string('category')->toString())->value('id')
+                : $request->integer('category_id'),
             'name' => $request->string('name')->toString(),
             'brand' => $request->input('brand'),
             'price' => $request->input('price'),
@@ -95,7 +120,12 @@ class ClosetController extends Controller
     public function update(UpdateItemRequest $request, Item $item): ItemResource
     {
         $this->authorize('update', $item);
-        $item->update($request->validated());
+        $data = $request->validated();
+        if ($request->filled('category')) {
+            $data['category_id'] = Category::where('slug', $request->string('category')->toString())->value('id');
+            unset($data['category']);
+        }
+        $item->update($data);
 
         return ItemResource::make($item->load('category'));
     }

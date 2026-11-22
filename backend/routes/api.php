@@ -40,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::prefix('closet')->group(function (): void {
         Route::get('/', [ClosetController::class, 'index']);
         Route::get('/summary', [ClosetController::class, 'summary']);
+        Route::get('/wears', [ClosetController::class, 'wears']);
         Route::post('/', [ClosetController::class, 'store']);
         Route::get('/{item}', [ClosetController::class, 'show']);
         Route::patch('/{item}', [ClosetController::class, 'update']);

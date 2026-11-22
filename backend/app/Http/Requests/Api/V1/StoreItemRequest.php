@@ -19,7 +19,8 @@ class StoreItemRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', 'exists:categories,id'],
+            'category_id' => ['sometimes', 'required_without:category', 'exists:categories,id'],
+            'category' => ['sometimes', 'required_without:category_id', 'in:tops,bottoms,shoes,bags,outerwear'],
             'brand' => ['nullable', 'string', 'max:255'],
             'price' => ['nullable', 'integer', 'min:0'],
             'color_hex' => ['nullable', 'string', 'max:9'],

@@ -217,6 +217,20 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | OpenAPI | `dedoc/scramble` disetujui tetapi gagal dipasang (packagist timeout); fallback spesifikasi manual di `docs/openapi.yaml` |
 | Verifikasi | 36/36 test PHPUnit lulus (141 assertions), Pint bersih, 27 route, smoke test home/insights/stylist sukses |
 
+## Integrasi Flutter → API (22 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Mode | `API_BASE_URL` lewat `--dart-define`; kosong = mode lokal (semua test tetap hijau), ada = mode API |
+| Client | `http 1.6.0` + `ApiClient`, token bearer disimpan di `auth.token` via SharedPreferences |
+| Repository | Closet, Wishlist, WearLog, Profile, Auth punya implementasi API dan dipilih otomatis saat mode remote |
+| Mutasi | `ApiActions` memanggil endpoint nyata (add/edit/delete/wear/wash, wishlist add/remove/keep/buy, login/register, update profile) |
+| Foto | `ItemPhoto` kini mendukung URL http(s) → signed URL foto privat bisa ditampilkan |
+| Bootstrap | Mode API selalu mulai di `/auth`; setelah login masuk Home. Token tersimpan untuk sesi berikutnya |
+| Backend | Endpoint menerima `category` slug selain `category_id`, `per_page` sampai 100, dan `GET /closet/wears` |
+| Verifikasi | Flutter `dart analyze` bersih + 81/81 test lulus (mode lokal); backend 36/36 lulus; aplikasi Chrome dijalankan dengan `--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` |
+| Deviasi | Hero slide & engine Stylist masih memakai konten/engine lokal; cuaca masih mock |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

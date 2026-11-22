@@ -35,6 +35,17 @@ class ItemPhoto extends StatelessWidget {
       );
     }
 
+    // Signed URL dari API (foto privat).
+    if (source.startsWith('http://') || source.startsWith('https://')) {
+      return Image.network(
+        source,
+        fit: fit,
+        cacheWidth: cacheWidth,
+        excludeFromSemantics: excludeFromSemantics,
+        errorBuilder: _photoFallback,
+      );
+    }
+
     return Image.file(
       File(source),
       fit: fit,

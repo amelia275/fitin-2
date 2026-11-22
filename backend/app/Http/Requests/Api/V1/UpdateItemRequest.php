@@ -19,7 +19,8 @@ class UpdateItemRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'category_id' => ['sometimes', 'required', 'exists:categories,id'],
+            'category_id' => ['sometimes', 'exists:categories,id'],
+            'category' => ['sometimes', 'in:tops,bottoms,shoes,bags,outerwear'],
             'brand' => ['sometimes', 'nullable', 'string', 'max:255'],
             'price' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'color_hex' => ['sometimes', 'nullable', 'string', 'max:9'],

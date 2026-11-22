@@ -6,6 +6,8 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/core/utils/money.dart';
+import 'package:fitin_app/core/network/api_config.dart';
+import 'package:fitin_app/core/network/api_providers.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/core/widgets/primary_button.dart';
 import 'package:fitin_app/core/widgets/secondary_button.dart';
@@ -66,11 +68,41 @@ class WishlistDetailScreen extends ConsumerWidget {
 
   /// `I bought it`: item masuk closet Ready, save dihapus, lalu 08d merangkum
   /// perubahan (`42 → 43`, `3 → 2`) sebelum user melengkapi detail di 08i.
-  void _buy(BuildContext context, WidgetRef ref, WishlistSave save) {
+  Future<void> _buy(
+    BuildContext context,
+    WidgetRef ref,
+    WishlistSave save,
+  ) async {
     final now = DateTime.now();
     final closetBefore = ref.read(closetItemsProvider).length;
     final savesBefore = ref.read(wishlistStatsProvider).count;
     final id = 'itm-${now.microsecondsSinceEpoch}';
+
+    if (ApiConfig.isRemote) {
+      final result = await ref.read(apiActionsProvider).buyWishlist(save.id);
+      final item = result['item'] as Map<String, Object?>? ?? const {};
+      final summary = result['summary'] as Map<String, Object?>? ?? const {};
+      ref.invalidate(closetProvider);
+      ref.invalidate(wishlistProvider);
+
+      final receipt = PurchaseReceipt(
+        itemId: item['id']?.toString() ?? id,
+        saveId: save.id,
+        name: save.name,
+        category: save.category,
+        colorName: save.colorName,
+        colorHex: save.colorHex,
+        asset: save.asset,
+        price: save.price,
+        closetBefore: closetBefore,
+        closetAfter: (summary['items'] as num?)?.toInt() ?? closetBefore + 1,
+        savesBefore: savesBefore,
+        savesAfter: (summary['saves'] as num?)?.toInt() ?? savesBefore - 1,
+        costPerWear: save.price,
+      );
+      if (context.mounted) context.go('/wishlist/bought', extra: receipt);
+      return;
+    }
 
     ref
         .read(closetProvider.notifier)

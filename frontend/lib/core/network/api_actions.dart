@@ -1,0 +1,111 @@
+import 'package:fitin_app/core/network/api_client.dart';
+import 'package:fitin_app/features/closet/domain/closet_item.dart';
+import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
+
+/// Aksi mutasi yang dikirim ke API saat mode remote aktif.
+class ApiActions {
+  const ApiActions(this._client);
+
+  final ApiClient _client;
+
+  Future<Map<String, Object?>> login({
+    required String email,
+    required String password,
+  }) async {
+    final payload = await _client.post('/auth/login', {
+      'email': email,
+      'password': password,
+    });
+    final data = _data(payload);
+    await _client.setToken(data['token'] as String?);
+    return data;
+  }
+
+  Future<Map<String, Object?>> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final payload = await _client.post('/auth/register', {
+      'name': name,
+      'email': email,
+      'password': password,
+      'password_confirmation': password,
+    });
+    final data = _data(payload);
+    await _client.setToken(data['token'] as String?);
+    return data;
+  }
+
+  Future<void> signOut() => _client.setToken(null);
+
+  Future<void> addItem(ClosetItem item) => _client.post('/closet', {
+    'name': item.name,
+    'category': item.category.name,
+    'brand': item.brand,
+    'price': item.price,
+    'color_hex': _hex(item.colorHex),
+    'color_name': item.colorName,
+    'status': _status(item.status),
+  });
+
+  Future<void> updateItem(ClosetItem item) =>
+      _client.patch('/closet/${item.id}', {
+        'name': item.name,
+        'category': item.category.name,
+        'brand': item.brand,
+        'price': item.price,
+        'color_hex': _hex(item.colorHex),
+        'color_name': item.colorName,
+        'status': _status(item.status),
+      });
+
+  Future<void> removeItem(String id) => _client.delete('/closet/$id');
+
+  Future<void> logWear(String itemId, DateTime? on) => _client.post(
+    '/closet/$itemId/wear',
+    {'worn_on': (on ?? DateTime.now()).toIso8601String().substring(0, 10)},
+  );
+
+  Future<void> markWashed(String itemId) =>
+      _client.post('/closet/$itemId/wash');
+
+  Future<void> addWishlist(WishlistSave save) => _client.post('/wishlist', {
+    'name': save.name,
+    'category': save.category.name,
+    'price': save.price,
+    'url': save.sourceUrl,
+    'color_name': save.colorName,
+  });
+
+  Future<void> removeWishlist(String id) => _client.delete('/wishlist/$id');
+
+  Future<void> keepWishlist(String id) =>
+      _client.patch('/wishlist/$id', {'kept_anyway': true});
+
+  Future<Map<String, Object?>> buyWishlist(String id) async {
+    final payload = await _client.post('/wishlist/$id/buy');
+    return _data(payload);
+  }
+
+  Future<void> updateProfile(Map<String, Object?> data) =>
+      _client.patch('/profile', data);
+
+  Map<String, Object?> _data(Object? payload) {
+    if (payload is Map) {
+      final data = payload['data'];
+      if (data is Map) return Map<String, Object?>.from(data);
+      return Map<String, Object?>.from(payload);
+    }
+    return <String, Object?>{};
+  }
+
+  String _hex(int value) =>
+      '#${(value & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
+  String _status(ItemStatus status) => switch (status) {
+    ItemStatus.ready => 'ready',
+    ItemStatus.needsWash => 'needs_wash',
+    ItemStatus.inLaundry => 'in_laundry',
+  };
+}

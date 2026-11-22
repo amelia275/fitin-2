@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/router.dart';
 import 'package:fitin_app/app/theme/app_theme.dart';
+import 'package:fitin_app/core/network/api_config.dart';
 
 /// Akar aplikasi: tema, lokalisasi, dan router 5 tab.
 class FitInApp extends ConsumerStatefulWidget {
@@ -30,7 +31,9 @@ class _FitInAppState extends ConsumerState<FitInApp> {
   void initState() {
     super.initState();
     _router = createAppRouter(
-      initialLocation: widget.initialLocation,
+      // Mode API selalu mulai dari layar masuk; token akan dicek ulang
+      // oleh AuthNotifier setelah build selesai.
+      initialLocation: ApiConfig.isRemote ? '/auth' : widget.initialLocation,
       initialExtra: widget.extra,
       ref: ref,
     );
