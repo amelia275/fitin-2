@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/home/domain/home_feed.dart';
 
 /// Hero carousel 3 slide dengan kartu berikutnya mengintip 36 px di kanan
@@ -151,7 +152,7 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final copy = switch (slide.kind) {
+    final fallback = switch (slide.kind) {
       HeroKind.dailyEdit => (
         eyebrow: l.heroDailyEyebrow,
         title: l.heroDailyTitle,
@@ -168,10 +169,13 @@ class _HeroCard extends StatelessWidget {
         cta: l.heroStylistCta,
       ),
     };
+    final eyebrow = slide.eyebrow ?? fallback.eyebrow;
+    final title = slide.title ?? fallback.title;
+    final cta = slide.cta ?? fallback.cta;
 
     return Semantics(
       button: onTap != null,
-      label: '${copy.title}. ${copy.cta}',
+      label: '$title. $cta',
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -180,11 +184,10 @@ class _HeroCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                slide.asset,
+              ItemPhoto(
+                source: slide.asset,
                 fit: BoxFit.cover,
                 cacheWidth: 700,
-                excludeFromSemantics: true,
               ),
               ColoredBox(
                 color: AppColors.scrim.withValues(alpha: slide.scrimOpacity),
@@ -196,7 +199,7 @@ class _HeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      copy.eyebrow.toUpperCase(),
+                      eyebrow.toUpperCase(),
                       style: AppType.badge.copyWith(
                         color: AppColors.white.withValues(alpha: 0.82),
                         letterSpacing: 0.9,
@@ -210,7 +213,7 @@ class _HeroCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            copy.title,
+                            title,
                             style: AppType.heroTitle.copyWith(
                               color: AppColors.white,
                             ),
@@ -219,7 +222,7 @@ class _HeroCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        _CtaPill(label: copy.cta),
+                        _CtaPill(label: cta),
                       ],
                     ),
                     const SizedBox(height: 8),

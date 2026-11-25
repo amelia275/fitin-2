@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:fitin_app/core/network/api_config.dart';
+import 'package:fitin_app/core/network/api_providers.dart';
+import 'package:fitin_app/core/network/api_repositories.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/home/data/home_repository.dart';
 import 'package:fitin_app/features/home/domain/home_feed.dart';
@@ -8,7 +11,9 @@ import 'package:fitin_app/features/wishlist/application/wishlist_providers.dart'
 
 /// Ganti dengan implementasi HTTP pada part backend.
 final homeRepositoryProvider = Provider<HomeRepository>(
-  (ref) => const MockHomeRepository(),
+  (ref) => ApiConfig.isRemote
+      ? ApiHomeRepository(ref.watch(apiClientProvider))
+      : const MockHomeRepository(),
 );
 
 /// Konten Home yang relatif statis (hero, wishlist, prompt stylist).

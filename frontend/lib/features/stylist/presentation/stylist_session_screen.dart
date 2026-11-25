@@ -12,6 +12,8 @@ import 'package:fitin_app/core/widgets/section_label.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
+import 'package:fitin_app/core/network/api_config.dart';
+import 'package:fitin_app/core/network/api_providers.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/closet/domain/wear_log.dart';
 import 'package:fitin_app/features/stylist/application/stylist_providers.dart';
@@ -72,14 +74,24 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
         loaded.value ?? await ref.read(closetProvider.future);
     if (!mounted) return;
 
-    final looks = ref
-        .read(stylistEngineProvider)
-        .compose(
-          items: items,
-          brief: widget.brief,
-          weather: ref.read(stylistWeatherProvider),
-          now: DateTime.now(),
-        );
+    final List<StylistLook> looks;
+    if (ApiConfig.isRemote) {
+      looks = await ref
+          .read(apiActionsProvider)
+          .composeLooks(
+            brief: '${widget.brief.place} · ${widget.brief.time}',
+            mood: widget.brief.mood.name,
+          );
+    } else {
+      looks = ref
+          .read(stylistEngineProvider)
+          .compose(
+            items: items,
+            brief: widget.brief,
+            weather: ref.read(stylistWeatherProvider),
+            now: DateTime.now(),
+          );
+    }
 
     // R-5.4: minimal 1.8 s supaya 4 langkah terbaca.
     await Future<void>.delayed(const Duration(milliseconds: 1800));

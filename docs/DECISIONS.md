@@ -231,6 +231,16 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Verifikasi | Flutter `dart analyze` bersih + 81/81 test lulus (mode lokal); backend 36/36 lulus; aplikasi Chrome dijalankan dengan `--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` |
 | Deviasi | Hero slide & engine Stylist masih memakai konten/engine lokal; cuaca masih mock |
 
+## Sambungan lanjutan: Home hero & Stylist engine (22 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Home | `ApiHomeRepository` memetakan `GET /home`; hero copy (eyebrow/title/cta) kini opsional di `HeroSlide`, fallback tetap ARB lokal |
+| Gambar hero | Carousel memakai `ItemPhoto` supaya aset lokal dan URL signed dari server sama-sama didukung |
+| Stylist | Mode API memanggil `POST /stylist/compose`; look di-mapping ke `StylistLook` (role → kategori, reasons → `StylistReasonKind`) |
+| Fallback | Engine lokal tetap dipakai di mode lokal; tidak ada perubahan test |
+| Verifikasi | Flutter `dart analyze` bersih, 81/81 test lulus; Chrome dijalankan ulang dengan dart-define API |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

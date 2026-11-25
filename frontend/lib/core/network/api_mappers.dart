@@ -1,5 +1,6 @@
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 import 'package:fitin_app/features/profile/domain/user_profile.dart';
+import 'package:fitin_app/features/stylist/domain/stylist_look.dart';
 import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
 
 Map<String, Object?> apiData(Object? payload) {
@@ -120,6 +121,58 @@ WishlistSave wishlistSaveFromApi(Map<String, Object?> json) {
     projectedCostPerWear: (json['projected_cpw'] as num?)?.toInt(),
     carriesPerWeek: 4,
     sourceUrl: json['url'] as String?,
+  );
+}
+
+StylistReasonKind reasonKindForIndex(int index) => switch (index % 3) {
+  0 => StylistReasonKind.breathable,
+  1 => StylistReasonKind.palette,
+  _ => StylistReasonKind.occasion,
+};
+
+StylistLook stylistLookFromApi(Map<String, Object?> json) {
+  final reasonValues = json['reasons'];
+  final reasons = reasonValues is List
+      ? reasonValues.map((value) => value.toString()).toList()
+      : const <String>[];
+
+  final itemsJson = json['items'];
+  final items = <ClosetItem>[];
+  if (itemsJson is List) {
+    for (final entry in itemsJson) {
+      if (entry is! Map) continue;
+      final role = (entry['role'] ?? '').toString();
+      items.add(
+        ClosetItem(
+          id: (entry['id'] ?? '').toString(),
+          name: (entry['name'] ?? '').toString(),
+          category: switch (role) {
+            'bottom' => ClosetCategory.bottoms,
+            'shoes' => ClosetCategory.shoes,
+            'bag' => ClosetCategory.bags,
+            _ => ClosetCategory.tops,
+          },
+          colorName: 'Tan',
+          colorHex: 0xFFB98C63,
+          asset: (entry['photo_url'] as String?) ?? '',
+          status: ItemStatus.ready,
+          price: null,
+          addedAt: DateTime.fromMillisecondsSinceEpoch(0),
+        ),
+      );
+    }
+  }
+
+  return StylistLook(
+    index: (json['position'] as num?)?.toInt() ?? 1,
+    title: (json['title'] ?? '').toString(),
+    context: (json['context'] ?? '').toString(),
+    score: (json['match_score'] as num?)?.toInt() ?? 0,
+    items: items,
+    reasons: [
+      for (var i = 0; i < reasons.length; i++)
+        StylistReason(kind: reasonKindForIndex(i), value: reasons[i]),
+    ],
   );
 }
 

@@ -1,5 +1,7 @@
 import 'package:fitin_app/core/network/api_client.dart';
+import 'package:fitin_app/core/network/api_mappers.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
+import 'package:fitin_app/features/stylist/domain/stylist_look.dart';
 import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
 
 /// Aksi mutasi yang dikirim ke API saat mode remote aktif.
@@ -90,6 +92,23 @@ class ApiActions {
 
   Future<void> updateProfile(Map<String, Object?> data) =>
       _client.patch('/profile', data);
+
+  Future<List<StylistLook>> composeLooks({
+    required String brief,
+    required String mood,
+  }) async {
+    final payload = await _client.post('/stylist/compose', {
+      'brief': brief,
+      'mood': mood,
+    });
+    final data = _data(payload);
+    final looks = data['looks'];
+    if (looks is! List) return const [];
+    return [
+      for (final entry in looks)
+        if (entry is Map) stylistLookFromApi(Map<String, Object?>.from(entry)),
+    ];
+  }
 
   Map<String, Object?> _data(Object? payload) {
     if (payload is Map) {

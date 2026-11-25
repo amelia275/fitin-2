@@ -16,6 +16,9 @@ class HeroSlide {
     required this.asset,
     required this.route,
     required this.scrimOpacity,
+    this.eyebrow,
+    this.title,
+    this.cta,
   });
 
   final HeroKind kind;
@@ -24,6 +27,24 @@ class HeroSlide {
 
   /// Kekuatan scrim gelap di atas foto (Figma: 0.26 / 0.34 / 0.46).
   final double scrimOpacity;
+
+  /// Copy opsional dari server `/home`; bila kosong carousel memakai copy
+  /// lokal dari ARB (perilaku lama).
+  final String? eyebrow;
+  final String? title;
+  final String? cta;
+
+  HeroSlide copyWithServerCopy({String? eyebrow, String? title, String? cta}) {
+    return HeroSlide(
+      kind: kind,
+      asset: asset,
+      route: route,
+      scrimOpacity: scrimOpacity,
+      eyebrow: eyebrow ?? this.eyebrow,
+      title: title ?? this.title,
+      cta: cta ?? this.cta,
+    );
+  }
 }
 
 class WishlistSummary {
