@@ -252,6 +252,16 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | OpenAPI | Scramble aktif di `/docs/api` dan `/docs/api.json`; `api_path=api/v1`; 23 path terdokumentasi otomatis |
 | Verifikasi | 44/44 test PHPUnit lulus (169 assertions), Pint bersih, smoke `/docs/api.json` sukses (OpenAPI 3.1.2), API server aktif di :8000 |
 
+## Wiring OAuth sosial ke Flutter (26 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Flutter | `url_launcher 6.3.3`; tombol Google/Apple di mode API memanggil `/auth/social/{provider}/redirect` lalu membuka URL provider di browser |
+| Callback | Backend redirect ke `FRONTEND_SOCIAL_CALLBACK` (`http://localhost:8080/auth/social/callback`) dengan `?token=...&provider=...` |
+| Sesi | Route `/auth/social/callback` menyimpan token via `ApiClient.setToken`, lalu `AuthNotifier.completeSocialLogin` memuat ulang sesi dan masuk Home |
+| Mode lokal | Tombol sosial tetap memakai perilaku demo lama; test tidak berubah |
+| Verifikasi | Flutter `dart analyze` bersih + 81/81 test lulus; backend 44/44 lulus; MySQL & API :8000 aktif; Chrome :8080 dijalankan mode API |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -157,6 +158,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Future<void> _social(AuthProviderKind provider) async {
+    if (ApiConfig.isRemote) {
+      try {
+        final url = await ref
+            .read(apiActionsProvider)
+            .socialRedirect(provider.name);
+        if (url.isEmpty || !mounted) return;
+        final uri = Uri.parse(url);
+        final opened = await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        );
+        if (!opened && mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(url)));
+        }
+      } catch (error) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
+      }
+      return;
+    }
+
     var email = 'ayu.prameswari@gmail.com';
     if (provider == AuthProviderKind.apple) {
       final hide = await showModalBottomSheet<bool>(

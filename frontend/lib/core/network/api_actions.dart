@@ -41,6 +41,12 @@ class ApiActions {
 
   Future<void> signOut() => _client.setToken(null);
 
+  Future<String> socialRedirect(String provider) async {
+    final payload = await _client.get('/auth/social/$provider/redirect');
+    final data = _data(payload);
+    return (data['url'] as String?) ?? '';
+  }
+
   Future<void> addItem(ClosetItem item) => _client.post('/closet', {
     'name': item.name,
     'category': item.category.name,

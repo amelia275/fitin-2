@@ -5,6 +5,7 @@ import 'package:fitin_app/features/auth/application/auth_providers.dart';
 
 import 'package:fitin_app/features/auth/presentation/auth_screen.dart';
 import 'package:fitin_app/features/auth/presentation/onboarding_screen.dart';
+import 'package:fitin_app/features/auth/presentation/social_callback_screen.dart';
 import 'package:fitin_app/features/closet/presentation/add_item_screen.dart';
 import 'package:fitin_app/features/closet/presentation/closet_screen.dart';
 import 'package:fitin_app/features/closet/presentation/item_detail_screen.dart';
@@ -46,7 +47,11 @@ GoRouter createAppRouter({
             final session = ref.read(authProvider).value;
             if (session == null || session.signedIn) return null;
             final path = state.matchedLocation;
-            if (path == '/auth' || path == '/onboarding') return null;
+            if (path == '/auth' ||
+                path == '/onboarding' ||
+                path == '/auth/social/callback') {
+              return null;
+            }
             return '/auth';
           },
     routes: [
@@ -137,6 +142,12 @@ GoRouter createAppRouter({
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/auth/social/callback',
+        builder: (context, state) => SocialCallbackScreen(
+          token: state.uri.queryParameters['token'] ?? '',
+        ),
       ),
       GoRoute(
         path: '/profile',

@@ -51,6 +51,15 @@ class AuthNotifier extends AsyncNotifier<AuthSession> {
     );
   }
 
+  /// Dipanggil setelah callback OAuth sosial menyimpan token.
+  Future<void> completeSocialLogin(String token) async {
+    await ref.read(apiClientProvider).setToken(token);
+    state = AsyncData(
+      await ref.read(authRepositoryProvider).load() ??
+          const AuthSession(signedIn: false, onboardingDone: true),
+    );
+  }
+
   void signOut() {
     if (ApiConfig.isRemote) {
       unawaited(ref.read(apiActionsProvider).signOut());

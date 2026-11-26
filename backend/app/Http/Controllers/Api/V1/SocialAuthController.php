@@ -34,6 +34,15 @@ class SocialAuthController extends Controller
             'name' => $socialUser->getName(),
         ]);
 
+        $frontendCallback = config('services.social.frontend_callback');
+        if (is_string($frontendCallback) && $frontendCallback !== '') {
+            $separator = str_contains($frontendCallback, '?') ? '&' : '?';
+
+            return redirect()->away(
+                $frontendCallback.$separator.'token='.rawurlencode($result['token']).'&provider='.$socialProvider->value,
+            );
+        }
+
         return response()->json([
             'data' => [
                 'id' => $result['user']->id,
