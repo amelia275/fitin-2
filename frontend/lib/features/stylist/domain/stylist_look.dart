@@ -20,6 +20,7 @@ class StylistLook {
     required this.score,
     required this.items,
     required this.reasons,
+    this.remoteId,
   });
 
   /// 1-based, mengikuti copy `LOOK 01 OF 3`.
@@ -29,4 +30,7 @@ class StylistLook {
   final int score;
   final List<ClosetItem> items;
   final List<StylistReason> reasons;
+
+  /// ID baris `looks` di server bila look berasal dari API.
+  final int? remoteId;
 }

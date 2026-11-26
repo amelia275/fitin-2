@@ -121,6 +121,25 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
   void _wear() {
     if (_looks.isEmpty || _logged) return;
     final look = _looks[_index];
+
+    if (ApiConfig.isRemote && look.remoteId != null) {
+      unawaited(
+        ref
+            .read(apiActionsProvider)
+            .wearLook(look.remoteId!)
+            .then((_) {
+              if (!mounted) return;
+              ref.invalidate(closetProvider);
+              ref.invalidate(wearLogProvider);
+              setState(() => _logged = true);
+            })
+            .catchError(
+              (Object error) => debugPrint('Gagal mencatat look: $error'),
+            ),
+      );
+      return;
+    }
+
     final ids = [for (final item in look.items) item.id];
     final now = DateTime.now();
 

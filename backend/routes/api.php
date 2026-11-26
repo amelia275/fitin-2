@@ -39,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/insights', [InsightsController::class, 'index']);
     Route::get('/stylist/weather', [StylistController::class, 'weather']);
     Route::post('/stylist/compose', [StylistController::class, 'compose']);
+    Route::post('/stylist/looks/{look}/wear', [StylistController::class, 'wearLook']);
 
     Route::prefix('closet')->group(function (): void {
         Route::get('/', [ClosetController::class, 'index']);

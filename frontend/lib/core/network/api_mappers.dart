@@ -173,6 +173,7 @@ StylistLook stylistLookFromApi(Map<String, Object?> json) {
       for (var i = 0; i < reasons.length; i++)
         StylistReason(kind: reasonKindForIndex(i), value: reasons[i]),
     ],
+    remoteId: (json['id'] as num?)?.toInt(),
   );
 }
 

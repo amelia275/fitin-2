@@ -99,6 +99,9 @@ class ApiActions {
   Future<void> updateProfile(Map<String, Object?> data) =>
       _client.patch('/profile', data);
 
+  Future<void> wearLook(int lookId) =>
+      _client.post('/stylist/looks/$lookId/wear');
+
   Future<List<StylistLook>> composeLooks({
     required String brief,
     required String mood,
