@@ -262,6 +262,15 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Mode lokal | Tombol sosial tetap memakai perilaku demo lama; test tidak berubah |
 | Verifikasi | Flutter `dart analyze` bersih + 81/81 test lulus; backend 44/44 lulus; MySQL & API :8000 aktif; Chrome :8080 dijalankan mode API |
 
+## Cache & invalidasi (26 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Service | `AppCacheService` dengan TTL 5 menit, key per user: `home:{id}`, `closet:summary:{id}`, `insights:{id}:{bulan}` |
+| Endpoint | `/home`, `/closet/summary`, `/insights` dibungkus `Cache::remember` |
+| Invalidasi | Setiap mutasi item/wishlist/profile memanggil `forgetUser(userId)` (home + summary + insight bulan ±1) |
+| Verifikasi | Test `CacheInvalidationTest` membuktikan cache terisi lalu hilang setelah tambah item; backend 45/45 lulus, Pint bersih |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

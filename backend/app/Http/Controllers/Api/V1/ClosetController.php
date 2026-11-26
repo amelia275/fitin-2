@@ -16,6 +16,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemPhoto;
 use App\Models\Wear;
+use App\Services\AppCacheService;
 use App\Services\ColorNamer;
 use App\Services\WashStatusService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -68,16 +69,24 @@ class ClosetController extends Controller
         return response()->json(['data' => $logs]);
     }
 
-    public function summary(Request $request): JsonResponse
+    public function summary(Request $request, AppCacheService $cache): JsonResponse
     {
-        $items = Item::where('user_id', $request->user()->id)->get();
+        $userId = $request->user()->id;
+        $payload = $cache->remember(
+            $cache->summaryKey($userId),
+            function () use ($userId): array {
+                $items = Item::where('user_id', $userId)->get();
 
-        return response()->json([
-            'total' => $items->count(),
-            'ready' => $items->where('status', ItemStatus::Ready)->count(),
-            'needs_wash' => $items->where('status', ItemStatus::NeedsWash)->count(),
-            'in_laundry' => $items->where('status', ItemStatus::InLaundry)->count(),
-        ]);
+                return [
+                    'total' => $items->count(),
+                    'ready' => $items->where('status', ItemStatus::Ready)->count(),
+                    'needs_wash' => $items->where('status', ItemStatus::NeedsWash)->count(),
+                    'in_laundry' => $items->where('status', ItemStatus::InLaundry)->count(),
+                ];
+            },
+        );
+
+        return response()->json($payload);
     }
 
     public function store(StoreItemRequest $request): JsonResponse
@@ -104,6 +113,7 @@ class ClosetController extends Controller
             'source' => ItemSource::Photo,
             'added_at' => now(),
         ]);
+        app(AppCacheService::class)->forgetUser($request->user()->id);
 
         return ItemResource::make($item->load('category'))
             ->response()
@@ -126,6 +136,7 @@ class ClosetController extends Controller
             unset($data['category']);
         }
         $item->update($data);
+        app(AppCacheService::class)->forgetUser($item->user_id);
 
         return ItemResource::make($item->load('category'));
     }
@@ -134,7 +145,9 @@ class ClosetController extends Controller
     {
         $this->authorize('delete', $item);
         Wear::where('item_id', $item->id)->delete();
+        $userId = $item->user_id;
         $item->delete();
+        app(AppCacheService::class)->forgetUser($userId);
 
         return response()->json(['message' => 'Item removed']);
     }
@@ -154,6 +167,7 @@ class ClosetController extends Controller
             'client_event_id' => $request->string('client_event_id')->toString() ?: Str::uuid()->toString(),
         ]);
         $washStatus->afterWear($item);
+        app(AppCacheService::class)->forgetUser($request->user()->id);
         ComputeMonthlyInsights::dispatch($request->user()->id, now()->format('Y-m'));
 
         return ItemResource::make($item->load('category'));
@@ -163,6 +177,7 @@ class ClosetController extends Controller
     {
         $this->authorize('wash', $item);
         $washStatus->markWashed($item);
+        app(AppCacheService::class)->forgetUser($item->user_id);
 
         return ItemResource::make($item->load('category'));
     }
@@ -181,6 +196,7 @@ class ClosetController extends Controller
             'is_primary' => true,
         ]);
         $item->update(['photo_path' => $path, 'photo_thumb_path' => $path]);
+        app(AppCacheService::class)->forgetUser($request->user()->id);
         ProcessItemPhoto::dispatch($item->id, $path, $request->string('color_hex')->toString() ?: null);
 
         return ItemResource::make($item->load('category'))

@@ -13,6 +13,7 @@ use App\Jobs\ComputeMonthlyInsights;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\WishlistItem;
+use App\Services\AppCacheService;
 use App\Services\WishlistChecker;
 use App\WishlistVerdict;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -67,6 +68,7 @@ class WishlistController extends Controller
             'verdict' => $request->input('verdict', WishlistVerdict::Unchecked->value),
             'checked_at' => $request->has('verdict') ? now() : null,
         ]);
+        app(AppCacheService::class)->forgetUser($request->user()->id);
 
         return WishlistItemResource::make($save->load('category'))
             ->response()
@@ -88,6 +90,7 @@ class WishlistController extends Controller
             'verdict' => ['sometimes', 'in:worth_it,unchecked,skip'],
         ]);
         $item->update($data);
+        app(AppCacheService::class)->forgetUser($item->user_id);
 
         return WishlistItemResource::make($item->load('category'));
     }
@@ -95,7 +98,9 @@ class WishlistController extends Controller
     public function destroy(WishlistItem $item): JsonResponse
     {
         $this->authorize('delete', $item);
+        $userId = $item->user_id;
         $item->delete();
+        app(AppCacheService::class)->forgetUser($userId);
 
         return response()->json(['message' => 'Save removed']);
     }
@@ -120,6 +125,7 @@ class WishlistController extends Controller
         ]);
 
         $item->update(['purchased_at' => now(), 'item_id' => $newItem->id]);
+        app(AppCacheService::class)->forgetUser($item->user_id);
         ComputeMonthlyInsights::dispatch($item->user_id, now()->format('Y-m'));
 
         return response()->json([
