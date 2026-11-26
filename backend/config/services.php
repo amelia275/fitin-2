@@ -14,6 +14,24 @@ return [
     |
     */
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URL', env('APP_URL').'/api/v1/auth/social/google/callback'),
+    ],
+
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID'),
+        'client_secret' => env('APPLE_CLIENT_SECRET'),
+        'redirect' => env('APPLE_REDIRECT_URL', env('APP_URL').'/api/v1/auth/social/apple/callback'),
+    ],
+
+    'weather' => [
+        'provider' => env('WEATHER_PROVIDER', 'mock'),
+        'latitude' => env('WEATHER_LATITUDE', -6.2088),
+        'longitude' => env('WEATHER_LONGITUDE', 106.8456),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

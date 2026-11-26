@@ -7,11 +7,15 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "intervention/image": "*",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.5",
-        "laravel/tinker": "^3.0"
+        "laravel/socialite": "*",
+        "laravel/tinker": "^3.0",
+        "socialiteproviders/apple": "*"
     },
     "require-dev": {
+        "dedoc/scramble": "*",
         "fakerphp/faker": "^1.23",
         "laravel/boost": "^2.10",
         "laravel/pail": "^1.2.5",

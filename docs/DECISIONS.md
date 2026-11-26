@@ -241,6 +241,17 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Fallback | Engine lokal tetap dipakai di mode lokal; tidak ada perubahan test |
 | Verifikasi | Flutter `dart analyze` bersih, 81/81 test lulus; Chrome dijalankan ulang dengan dart-define API |
 
+## Backend B5 — Auth sosial, image processing, cuaca & OpenAPI (25 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Dependency | Disetujui & dipasang: `laravel/socialite 5.33`, `socialiteproviders/apple 6.1`, `intervention/image 4.4`, `dedoc/scramble 0.13` |
+| Auth sosial | Tabel `social_identities`, enum `SocialProvider`, `SocialAuthService`, endpoint `GET /auth/social/{provider}/redirect|callback`; email yang sama ditautkan, tidak membuat akun duplikat; Apple relay didukung |
+| Image | `ProcessItemPhoto` pakai Intervention Image v4 (GD): `scaleDown(1440)`, `cover(400)`, re-encode JPEG (EXIF/GPS hilang), warna dominan dari resize 1×1 |
+| Cuaca | `WeatherProvider` bisa memakai Open-Meteo via `Http::get` + cache 30 menit; gagal jaringan fallback 28°C humid sehingga Stylist tidak blokir |
+| OpenAPI | Scramble aktif di `/docs/api` dan `/docs/api.json`; `api_path=api/v1`; 23 path terdokumentasi otomatis |
+| Verifikasi | 44/44 test PHPUnit lulus (169 assertions), Pint bersih, smoke `/docs/api.json` sukses (OpenAPI 3.1.2), API server aktif di :8000 |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).
