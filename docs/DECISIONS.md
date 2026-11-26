@@ -271,6 +271,27 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Invalidasi | Setiap mutasi item/wishlist/profile memanggil `forgetUser(userId)` (home + summary + insight bulan ±1) |
 | Verifikasi | Test `CacheInvalidationTest` membuktikan cache terisi lalu hilang setelah tambah item; backend 45/45 lulus, Pint bersih |
 
+## Persistensi look Stylist (26 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Backend | `POST /stylist/compose` menyimpan `look_sets`, `looks`, `look_items` dalam satu transaksi; response menyertakan `look_set_id` dan `looks[].id` |
+| Wear look | Endpoint baru `POST /stylist/looks/{look}/wear` mencatat wear untuk semua item sekaligus dengan `look_id`, memakai `WashStatusService`, mengubah set jadi `worn`, invalidate cache, dan dispatch insight job |
+| Flutter | `StylistLook.remoteId` dipetakan dari response; mode API memakai endpoint wear-look, mode lokal tetap mencatat per item |
+| Verifikasi | Flutter `dart analyze` bersih + 81/81 test lulus; backend 46/46 lulus (189 assertions), Pint bersih; MySQL & API :8000 aktif |
+| Catatan | Sesi Chrome mode API sebelumnya berhenti karena browser process dihentikan; belum dijalankan ulang setelah perubahan ini |
+
+## FCM / Push notification (26 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Backend | Tabel `devices`, enum `DevicePlatform`, `DeviceController` (`GET/POST /devices`, `DELETE /devices/{id}`, `POST /devices/test`) |
+| FcmService | Kirim FCM v1 langsung via HTTP + OAuth JWT (`firebase/php-jwt` yang sudah ada), tanpa dependency baru; token di-cache 50 menit; gagal konfigurasi = no-op |
+| Pemicu | Saat item menjadi `needs_wash` (wear biasa maupun wear look) → `SendWashReminder` dikirim ke perangkat user bila notifikasi aktif |
+| Flutter | `firebase_core` + `firebase_messaging`; `PushNotificationService` mendaftarkan token setelah login; web butuh dart-define Firebase, native butuh file konfigurasi Firebase |
+| Konfigurasi | `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON` (atau `FCM_SERVICE_ACCOUNT_PATH`) di backend; `FIREBASE_API_KEY/APP_ID/MESSAGING_SENDER_ID/PROJECT_ID/AUTH_DOMAIN` untuk web |
+| Verifikasi | Backend 49/49 test lulus (199 assertions), Flutter 81/81 lulus, analyze/Pint bersih, migrasi devices sukses |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

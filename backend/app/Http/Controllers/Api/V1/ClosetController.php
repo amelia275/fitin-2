@@ -12,6 +12,7 @@ use App\ItemSource;
 use App\ItemStatus;
 use App\Jobs\ComputeMonthlyInsights;
 use App\Jobs\ProcessItemPhoto;
+use App\Jobs\SendWashReminder;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\ItemPhoto;
@@ -167,6 +168,9 @@ class ClosetController extends Controller
             'client_event_id' => $request->string('client_event_id')->toString() ?: Str::uuid()->toString(),
         ]);
         $washStatus->afterWear($item);
+        if ($item->status === ItemStatus::NeedsWash) {
+            SendWashReminder::dispatch($request->user()->id, $item->name);
+        }
         app(AppCacheService::class)->forgetUser($request->user()->id);
         ComputeMonthlyInsights::dispatch($request->user()->id, now()->format('Y-m'));
 

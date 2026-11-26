@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClosetController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\InsightsController;
 use App\Http\Controllers\Api\V1\MediaController;
@@ -20,6 +21,11 @@ Route::prefix('auth')->group(function (): void {
     });
 });
 
+Route::get('/health', fn () => response()->json([
+    'status' => 'ok',
+    'time' => now()->toIso8601String(),
+]));
+
 Route::get('/media', [MediaController::class, 'show'])
     ->middleware('signed')
     ->name('api.v1.media.show');
@@ -33,6 +39,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::prefix('profile')->group(function (): void {
         Route::get('/', [ProfileController::class, 'show']);
         Route::patch('/', [ProfileController::class, 'update']);
+    });
+
+    Route::prefix('devices')->group(function (): void {
+        Route::get('/', [DeviceController::class, 'index']);
+        Route::post('/', [DeviceController::class, 'register']);
+        Route::delete('/{device}', [DeviceController::class, 'destroy']);
+        Route::post('/test', [DeviceController::class, 'test']);
     });
 
     Route::get('/home', [HomeController::class, 'index']);

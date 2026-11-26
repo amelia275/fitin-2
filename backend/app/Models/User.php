@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->hasMany(WishlistItem::class);
     }
 
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
+
     protected function casts(): array
     {
         return [

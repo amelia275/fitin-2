@@ -14,6 +14,12 @@ return [
     |
     */
 
+    'fcm' => [
+        'project_id' => env('FCM_PROJECT_ID'),
+        'service_account' => env('FCM_SERVICE_ACCOUNT_JSON'),
+        'service_account_path' => env('FCM_SERVICE_ACCOUNT_PATH'),
+    ],
+
     'social' => [
         'frontend_callback' => env('FRONTEND_SOCIAL_CALLBACK', 'http://localhost:8080/auth/social/callback'),
     ],

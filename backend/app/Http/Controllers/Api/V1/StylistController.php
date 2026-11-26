@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ComposeLookRequest;
+use App\ItemStatus;
 use App\Jobs\ComputeMonthlyInsights;
+use App\Jobs\SendWashReminder;
 use App\LookSetStatus;
 use App\Models\Item;
 use App\Models\Look;
@@ -131,6 +133,9 @@ class StylistController extends Controller
                 'client_event_id' => Str::uuid()->toString(),
             ]);
             $washStatus->afterWear($item);
+            if ($item->status === ItemStatus::NeedsWash) {
+                SendWashReminder::dispatch($set->user_id, $item->name);
+            }
         }
 
         $set->status = LookSetStatus::Worn;

@@ -39,6 +39,11 @@ class ApiActions {
     return data;
   }
 
+  Future<void> registerDevice({
+    required String platform,
+    required String token,
+  }) => _client.post('/devices', {'platform': platform, 'token': token});
+
   Future<void> signOut() => _client.setToken(null);
 
   Future<String> socialRedirect(String provider) async {

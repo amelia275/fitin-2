@@ -49,6 +49,7 @@ class AuthNotifier extends AsyncNotifier<AuthSession> {
         provider: provider,
       ),
     );
+    unawaited(ref.read(pushNotificationServiceProvider).register());
   }
 
   /// Dipanggil setelah callback OAuth sosial menyimpan token.
@@ -58,6 +59,7 @@ class AuthNotifier extends AsyncNotifier<AuthSession> {
       await ref.read(authRepositoryProvider).load() ??
           const AuthSession(signedIn: false, onboardingDone: true),
     );
+    unawaited(ref.read(pushNotificationServiceProvider).register());
   }
 
   void signOut() {
