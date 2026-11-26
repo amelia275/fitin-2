@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:fitin_app/core/network/api_exception.dart';
 import 'package:fitin_app/core/network/auth_token_store.dart';
+import 'package:fitin_app/core/services/offline_cache.dart';
 
 /// Client HTTP minimal untuk API FitIn. Token disimpan terpisah supaya bisa
 /// dibersihkan saat sign out tanpa mengubah state provider lain.
@@ -11,11 +12,13 @@ class ApiClient {
   ApiClient({
     required this.baseUrl,
     required this.tokenStore,
+    required this.cache,
     http.Client? client,
   }) : _client = client ?? http.Client();
 
   final String baseUrl;
   final AuthTokenStore tokenStore;
+  final OfflineCache cache;
   final http.Client _client;
   String? _token;
 

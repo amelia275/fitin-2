@@ -18,6 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 class _TwoReadyCloset extends ClosetNotifier {
   @override
   Future<List<ClosetItem>> build() async => seedCloset().take(2).toList();
@@ -59,6 +61,7 @@ Future<void> pumpStylist(
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   group('engine stylist', () {
     test('menghasilkan 4 look dari item ready dengan skor wajar', () {
       final items = seedCloset();

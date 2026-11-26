@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 /// Auto-advance hero dimatikan supaya `pumpAndSettle` tidak mengejar timer,
 /// dan penyimpanan memakai memori agar test tidak menyentuh disk.
 Future<void> pumpApp(WidgetTester tester) async {
@@ -28,6 +30,7 @@ Future<void> pumpApp(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   testWidgets('Home menampilkan sapaan, hero, dan stat 42/28/9/5', (
     tester,
   ) async {

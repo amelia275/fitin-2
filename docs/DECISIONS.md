@@ -292,6 +292,16 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Konfigurasi | `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_JSON` (atau `FCM_SERVICE_ACCOUNT_PATH`) di backend; `FIREBASE_API_KEY/APP_ID/MESSAGING_SENDER_ID/PROJECT_ID/AUTH_DOMAIN` untuk web |
 | Verifikasi | Backend 49/49 test lulus (199 assertions), Flutter 81/81 lulus, analyze/Pint bersih, migrasi devices sukses |
 
+## Offline nyata di Flutter (26 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Deteksi | `connectivity_plus 7.3.2` + `connectivityProvider`/`isOnlineProvider`; `OfflineBanner` tampil saat offline atau flag pratinjau aktif |
+| Cache | `OfflineCache` (SharedPreferences) menyimpan list closet/wishlist/wear dan map profil saat request API berhasil; repository API fallback ke cache saat `ApiException` |
+| Mutasi | Tetap online-only; saat offline aksi gagal dicegah oleh client dan tidak menulis cache palsu |
+| Test | Mock channel connectivity di `test/connectivity_mock.dart` supaya `flutter test` tidak MissingPluginException |
+| Verifikasi | Flutter `dart analyze` bersih + 81/81 lulus; backend 49/49 lulus; health endpoint `/api/v1/health` ditambahkan |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

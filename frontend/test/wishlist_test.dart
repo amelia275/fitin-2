@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 class _EmptyWishlist extends WishlistNotifier {
   @override
   Future<List<WishlistSave>> build() async => const [];
@@ -61,6 +63,7 @@ Future<void> pumpWishlist(
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   group('data wishlist', () {
     test('seed berisi 3 save dengan total Rp 2.447.000', () {
       final saves = seedWishlist();

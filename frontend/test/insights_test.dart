@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 final _now = DateTime(2026, 11, 28);
 
 Future<void> _usePhone(WidgetTester tester) async {
@@ -48,6 +50,7 @@ Future<void> pumpInsights(
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   group('data insight', () {
     test('kalkulator menghasilkan 18 look, 86 wears, dan 3 item idle', () {
       final items = seedCloset(now: _now);

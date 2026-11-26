@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 class FakeCleanup implements ProfileCleanup {
   bool called = false;
 
@@ -55,6 +57,7 @@ Future<void> pumpProfile(
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   group('data profil', () {
     test('JSON bolak-balik mempertahankan preferensi', () {
       final copy = UserProfile.fromJson(_profile.toJson());

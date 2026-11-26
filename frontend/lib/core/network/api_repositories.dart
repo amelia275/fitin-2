@@ -1,4 +1,5 @@
 import 'package:fitin_app/core/network/api_client.dart';
+import 'package:fitin_app/core/network/api_exception.dart';
 import 'package:fitin_app/core/network/api_mappers.dart';
 import 'package:fitin_app/features/auth/data/auth_repository.dart';
 import 'package:fitin_app/features/auth/domain/auth_session.dart';
@@ -101,8 +102,18 @@ class ApiClosetRepository implements ClosetRepository {
 
   @override
   Future<List<ClosetItem>?> load() async {
-    final payload = await _client.get('/closet?per_page=100');
-    return apiList(payload).map(closetItemFromApi).toList();
+    try {
+      final payload = await _client.get('/closet?per_page=100');
+      final items = apiList(payload).map(closetItemFromApi).toList();
+      await _client.cache.writeList(
+        'closet',
+        items.map((item) => item.toJson()).toList(),
+      );
+      return items;
+    } on ApiException {
+      final cached = await _client.cache.readList('closet');
+      return cached?.map(ClosetItem.fromJson).toList() ?? const [];
+    }
   }
 
   @override
@@ -118,8 +129,18 @@ class ApiWishlistRepository implements WishlistRepository {
 
   @override
   Future<List<WishlistSave>?> load() async {
-    final payload = await _client.get('/wishlist?per_page=100');
-    return apiList(payload).map(wishlistSaveFromApi).toList();
+    try {
+      final payload = await _client.get('/wishlist?per_page=100');
+      final saves = apiList(payload).map(wishlistSaveFromApi).toList();
+      await _client.cache.writeList(
+        'wishlist',
+        saves.map((save) => save.toJson()).toList(),
+      );
+      return saves;
+    } on ApiException {
+      final cached = await _client.cache.readList('wishlist');
+      return cached?.map(WishlistSave.fromJson).toList() ?? const [];
+    }
   }
 
   @override
@@ -135,22 +156,32 @@ class ApiWearLogRepository implements WearLogRepository {
 
   @override
   Future<List<WearLog>> load() async {
-    final payload = await _client.get('/closet/wears');
-    return [
-      for (final json in apiList(payload))
-        WearLog(
-          id: (json['id'] ?? '').toString(),
-          itemId: (json['itemId'] ?? '').toString(),
-          wornAt:
-              DateTime.tryParse((json['wornAt'] as String?) ?? '') ??
-              DateTime.fromMillisecondsSinceEpoch(0),
-          companionItemIds: [
-            for (final id in (json['companionItemIds'] as List? ?? const []))
-              if (id is String) id,
-          ],
-          note: json['note'] as String?,
-        ),
-    ];
+    try {
+      final payload = await _client.get('/closet/wears');
+      final logs = [
+        for (final json in apiList(payload))
+          WearLog(
+            id: (json['id'] ?? '').toString(),
+            itemId: (json['itemId'] ?? '').toString(),
+            wornAt:
+                DateTime.tryParse((json['wornAt'] as String?) ?? '') ??
+                DateTime.fromMillisecondsSinceEpoch(0),
+            companionItemIds: [
+              for (final id in (json['companionItemIds'] as List? ?? const []))
+                if (id is String) id,
+            ],
+            note: json['note'] as String?,
+          ),
+      ];
+      await _client.cache.writeList(
+        'wears',
+        logs.map((log) => log.toJson()).toList(),
+      );
+      return logs;
+    } on ApiException {
+      final cached = await _client.cache.readList('wears');
+      return cached?.map(WearLog.fromJson).toList() ?? const [];
+    }
   }
 
   @override
@@ -166,10 +197,17 @@ class ApiProfileRepository implements ProfileRepository {
 
   @override
   Future<UserProfile?> load() async {
-    final payload = await _client.get('/profile');
-    final data = apiData(payload);
-    if (data.isEmpty) return null;
-    return userProfileFromApi(data);
+    try {
+      final payload = await _client.get('/profile');
+      final data = apiData(payload);
+      if (data.isEmpty) return null;
+      final profile = userProfileFromApi(data);
+      await _client.cache.writeMap('profile', profile.toJson());
+      return profile;
+    } on ApiException {
+      final cached = await _client.cache.readMap('profile');
+      return cached == null ? null : UserProfile.fromJson(cached);
+    }
   }
 
   @override

@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 const _signedOut = AuthSession(signedIn: false, onboardingDone: true);
 
 Future<void> _usePhone(WidgetTester tester) async {
@@ -49,6 +51,7 @@ Future<void> pumpAuth(
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   group('sesi auth', () {
     test('JSON bolak-balik mempertahankan provider & onboarding', () {
       final copy = AuthSession.fromJson(_signedOut.toJson());

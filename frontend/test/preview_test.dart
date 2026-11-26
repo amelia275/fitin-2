@@ -27,6 +27,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 const _out = 'C:/Users/LENOVO/fitin/docs/preview';
 
 class _PreviewPhotoPicker implements PhotoPicker {
@@ -69,6 +71,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(_loadFonts);

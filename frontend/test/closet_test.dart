@@ -20,6 +20,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'connectivity_mock.dart';
+
 class _EmptyCloset extends ClosetNotifier {
   @override
   Future<List<ClosetItem>> build() async => const [];
@@ -97,6 +99,7 @@ Future<void> pumpCloset(
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   group('data closet', () {
     test('seed menghasilkan 42 item dengan 28/9/5 dan 5 kategori', () async {
       final container = await _container();

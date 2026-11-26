@@ -14,6 +14,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'connectivity_mock.dart';
+
 Future<void> _usePhone(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
@@ -47,6 +49,7 @@ Future<void> pumpSettings(
 }
 
 void main() {
+  setUp(mockConnectivityChannels);
   testWidgets('tandai dicuci mengembalikan item ke Ready', (tester) async {
     await pumpSettings(tester, '/closet/item/itm-02');
 
