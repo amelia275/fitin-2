@@ -63,4 +63,32 @@ abstract final class AppColors {
 
   /// Kapas untuk nav bar kaca.
   static const glass = Color(0xB8FFFFFF);
+
+  // ── Token visual baru (tambahan, tidak mengganti token Figma) ──────────
+
+  /// Gradasi hangat untuk kartu ringkasan & hero copy.
+  static const warmStart = Color(0xFFFBF3E9);
+  static const warmEnd = Color(0xFFF4E7D7);
+
+  /// Gradasi lembut untuk kartu \"siap pakai\".
+  static const freshStart = Color(0xFFF3F0E6);
+  static const freshEnd = Color(0xFFEDE7D7);
+
+  /// Warna status yang lebih berani tapi tetap senada.
+  static const readyDeep = Color(0xFF4F7157);
+  static const readySoft = Color(0xFFE4EFE3);
+  static const washDeep = Color(0xFFB4763E);
+  static const washSoft = Color(0xFFFAEBD8);
+  static const laundryDeep = Color(0xFF7C6A97);
+  static const laundrySoft = Color(0xFFECE7F3);
+
+  /// Aksen verdict.
+  static const worthItInk = Color(0xFF5C7A52);
+  static const worthItSoft = Color(0xFFEAF1E6);
+  static const skipInk = Color(0xFF9E4A36);
+  static const skipSoft = Color(0xFFFBEFE9);
+
+  /// Bayangan lembut supaya kartu tidak terasa flat.
+  static const cardShadow = Color(0x142B1F18);
+  static const cardShadowStrong = Color(0x242B1F18);
 }

@@ -323,6 +323,22 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Cara jalankan E2E Flutter | `flutter test integration_test/app_test.dart -d <android-emulator> --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` |
 | Verifikasi | Backend 54/54 lulus (236 assertions); Flutter unit 81/81 lulus, analyze bersih |
 
+## Visual polish (27 Nov 2026)
+
+Arah: **gabungan polish ringan + aksen lebih berani**, tanpa mengubah copy Figma, angka dinamis, atau test.
+
+| Item | Keputusan |
+|---|---|
+| Token baru | `AppColors` ditambah secara **additive**: `warmStart/warmEnd`, `freshStart/freshEnd`, `readyDeep/readySoft`, `washDeep/washSoft`, `laundryDeep/laundrySoft`, `worthItInk/worthItSoft`, `skipInk/skipSoft`, `cardShadow/cardShadowStrong`. Token Figma lama tidak diubah. |
+| Komponen bersama | `core/widgets/app_card.dart`: kartu dengan radius 13, border 1px, shadow lembut, opsi gradient, opsi `onTap`. Gradasi siap pakai: `warmCardGradient`, `freshCardGradient`. |
+| Home | Kartu ringkasan wishlist memakai gradasi hangat + shadow; thumbnail photo diberi shadow. |
+| Closet | Status card: gradasi segar, pill status color-coded (hijau/oranye/ungu), dot warna, progress bar bertumpuk. Progress bar hanya merender segmen dengan nilai > 0. |
+| Insights | Kartu periode & idle memakai gradasi; bar mingguan jadi gradient + shadow; kartu most-worn memakai `AppCard`. |
+| Wishlist | Tile save & add tile diberi shadow; add tile memakai gradasi segar. Reason card: `Why it works` hijau, `Why it's a skip` merah muda + headline merah, `Instead of buying` hijau, `Cost per wear` hangat. |
+| Profile | Avatar diberi ring + shadow; stat card gradasi hangat; list card memakai `AppCard` (shadow). |
+| Stylist | Brief: last-look card & empty card memakai gradasi; mood tile terpilih ditekankan (border 1.5 + shadow). Session: progress card & `Why this works` gradasi, badge match dan ikon alasan memakai aksen hijau. |
+| Verifikasi | `dart format lib` bersih, `dart analyze` **no issues**, Flutter **81/81 lulus**, preview di `docs/preview` diregenerasi. Tidak ada golden test yang berubah. |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

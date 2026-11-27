@@ -8,6 +8,7 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+import 'package:fitin_app/core/widgets/app_card.dart';
 import 'package:fitin_app/core/widgets/section_label.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
@@ -220,13 +221,10 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
             style: AppType.support.copyWith(color: AppColors.support1),
           ),
           const SizedBox(height: 18),
-          Container(
+          AppCard(
+            gradient: warmCardGradient,
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface2,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border1),
-            ),
+            radius: 16,
             child: Column(
               children: [
                 for (var i = 0; i < 4; i++) ...[
@@ -398,14 +396,18 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.accent4,
+                  gradient: freshCardGradient,
                   borderRadius: BorderRadius.circular(9),
+                  border: Border.all(
+                    color: AppColors.worthItInk.withValues(alpha: 0.22),
+                  ),
                 ),
                 child: Text(
                   l.stylistMatch(look.score).toUpperCase(),
                   style: AppType.badge.copyWith(
                     fontSize: 8.5,
-                    color: AppColors.accent1,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.worthItInk,
                   ),
                 ),
               ),
@@ -481,13 +483,10 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
           const SizedBox(height: 18),
 
           // Why this works
-          Container(
+          AppCard(
+            gradient: freshCardGradient,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surface1,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border1),
-            ),
+            radius: 14,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -506,7 +505,7 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
                       const Icon(
                         Icons.check_circle_outline,
                         size: 12,
-                        color: AppColors.accent6,
+                        color: AppColors.worthItInk,
                       ),
                       const SizedBox(width: 8),
                       Expanded(

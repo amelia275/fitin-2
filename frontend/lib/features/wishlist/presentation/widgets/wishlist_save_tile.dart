@@ -4,6 +4,7 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/core/utils/money.dart';
+import 'package:fitin_app/core/widgets/app_card.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
 import 'package:fitin_app/features/wishlist/presentation/wishlist_labels.dart';
@@ -36,6 +37,13 @@ class WishlistSaveTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: AppColors.border1),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.cardShadow,
+                  blurRadius: 14,
+                  offset: Offset(0, 5),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,8 +138,16 @@ class WishlistAddTile extends StatelessWidget {
           borderRadius: radius,
           child: Container(
             decoration: BoxDecoration(
+              gradient: freshCardGradient,
               borderRadius: radius,
-              border: Border.all(color: const Color(0xFFC9B19D)),
+              border: Border.all(color: AppColors.accent6),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.cardShadow,
+                  blurRadius: 14,
+                  offset: Offset(0, 5),
+                ),
+              ],
             ),
             child: Center(
               child: Column(

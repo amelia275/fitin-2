@@ -7,6 +7,7 @@ import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/core/utils/dates.dart';
+import 'package:fitin_app/core/widgets/app_card.dart';
 import 'package:fitin_app/core/utils/money.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/core/widgets/section_label.dart';
@@ -226,13 +227,9 @@ class _OverviewCard extends StatelessWidget {
         ? l.insightsDeltaNegative(delta, previousMonth)
         : l.insightsDelta(delta, previousMonth);
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.border1),
-      ),
+    return AppCard(
+      gradient: warmCardGradient,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -386,10 +383,21 @@ class _WeeklyTrend extends StatelessWidget {
                   if (i > 0) const SizedBox(width: 10),
                   Expanded(
                     child: Container(
-                      height: max == 0 ? 3 : 6 + (values[i] / max) * 38,
+                      height: max == 0 ? 4 : 8 + (values[i] / max) * 40,
                       decoration: BoxDecoration(
-                        color: AppColors.accent1,
-                        borderRadius: BorderRadius.circular(3),
+                        gradient: const LinearGradient(
+                          colors: [AppColors.accent2, AppColors.accent1],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        borderRadius: BorderRadius.circular(6),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: AppColors.cardShadow,
+                            blurRadius: 8,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -433,13 +441,8 @@ class _MostWornCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final max = summary.mostWorn.isEmpty ? 1 : summary.mostWorn.first.wears;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.border1),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
       child: Column(
         children: [
           for (var i = 0; i < summary.mostWorn.length; i++) ...[
@@ -545,13 +548,9 @@ class _IdleCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final names = summary.idleItems.take(3).map((item) => item.name).join(', ');
 
-    return Container(
+    return AppCard(
+      gradient: freshCardGradient,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface1,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border1),
-      ),
       child: Row(
         children: [
           Expanded(

@@ -6,6 +6,7 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+import 'package:fitin_app/core/widgets/app_card.dart';
 import 'package:fitin_app/core/widgets/app_chip.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/core/widgets/primary_button.dart';
@@ -299,13 +300,9 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
 
               // Last look
               if (lastLook != null)
-                Container(
+                AppCard(
+                  gradient: warmCardGradient,
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface2,
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: AppColors.border1),
-                  ),
                   child: Row(
                     children: [
                       ClipRRect(
@@ -500,11 +497,22 @@ class _BriefCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
             decoration: BoxDecoration(
-              color: selected ? AppColors.surface4 : const Color(0xFFF5EEE7),
+              gradient: selected ? freshCardGradient : null,
+              color: selected ? null : const Color(0xFFF5EEE7),
               borderRadius: BorderRadius.circular(13),
               border: Border.all(
-                color: selected ? AppColors.accent5 : AppColors.accent5,
+                color: selected ? AppColors.accent7 : AppColors.accent5,
+                width: selected ? 1.5 : 1,
               ),
+              boxShadow: selected
+                  ? const [
+                      BoxShadow(
+                        color: AppColors.cardShadow,
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ]
+                  : null,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,13 +557,9 @@ class _NotEnough extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
 
-    return Container(
+    return AppCard(
+      gradient: freshCardGradient,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surface2,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.border1),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

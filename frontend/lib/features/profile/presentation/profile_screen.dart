@@ -7,6 +7,7 @@ import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/core/utils/dates.dart';
+import 'package:fitin_app/core/widgets/app_card.dart';
 import 'package:fitin_app/core/widgets/app_chip.dart';
 import 'package:fitin_app/features/auth/application/auth_providers.dart';
 import 'package:fitin_app/core/widgets/primary_button.dart';
@@ -248,9 +249,16 @@ class _ProfileBody extends ConsumerWidget {
             height: 80,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.accent4,
+              gradient: freshCardGradient,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.accent5),
+              border: Border.all(color: AppColors.accent5, width: 1.5),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.cardShadowStrong,
+                  blurRadius: 16,
+                  offset: Offset(0, 5),
+                ),
+              ],
             ),
             child: Text(
               profile.initial,
@@ -288,13 +296,9 @@ class _ProfileBody extends ConsumerWidget {
         const SizedBox(height: 30),
 
         // Statistik
-        Container(
+        AppCard(
+          gradient: warmCardGradient,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: AppColors.surface2,
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: AppColors.border1),
-          ),
           child: Row(
             children: [
               Expanded(
@@ -435,13 +439,8 @@ class _ListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.border1),
-      ),
       child: Column(children: children),
     );
   }

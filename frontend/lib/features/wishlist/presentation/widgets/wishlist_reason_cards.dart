@@ -4,14 +4,26 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
 import 'package:fitin_app/core/utils/money.dart';
+import 'package:fitin_app/core/widgets/app_card.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
 import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
 
-BoxDecoration _cardDecoration({Color color = AppColors.surface2}) {
+BoxDecoration _cardDecoration({
+  Color color = AppColors.surface2,
+  Gradient? gradient,
+}) {
   return BoxDecoration(
-    color: color,
+    gradient: gradient,
+    color: gradient == null ? color : null,
     borderRadius: BorderRadius.circular(13),
     border: Border.all(color: AppColors.border1),
+    boxShadow: const [
+      BoxShadow(
+        color: AppColors.cardShadow,
+        blurRadius: 14,
+        offset: Offset(0, 5),
+      ),
+    ],
   );
 }
 
@@ -42,7 +54,7 @@ class WishlistWhyWorksCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(gradient: freshCardGradient),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -51,8 +63,8 @@ class WishlistWhyWorksCard extends StatelessWidget {
             style: AppType.cardDetail.copyWith(
               fontSize: 12.5,
               height: 17 / 12.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.ink2,
+              fontWeight: FontWeight.w700,
+              color: AppColors.worthItInk,
             ),
           ),
           const SizedBox(height: 10),
@@ -121,7 +133,7 @@ class WishlistWhySkipCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(color: AppColors.skipSoft),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -130,8 +142,8 @@ class WishlistWhySkipCard extends StatelessWidget {
             style: AppType.cardDetail.copyWith(
               fontSize: 12.5,
               height: 17 / 12.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.ink2,
+              fontWeight: FontWeight.w700,
+              color: AppColors.skipInk,
             ),
           ),
           const SizedBox(height: 6),
@@ -184,7 +196,7 @@ class WishlistInsteadCard extends StatelessWidget {
     return Container(
       height: 74,
       padding: const EdgeInsets.all(14),
-      decoration: _cardDecoration(color: AppColors.white),
+      decoration: _cardDecoration(gradient: freshCardGradient),
       child: Row(
         children: [
           Expanded(
@@ -286,7 +298,7 @@ class WishlistCostCard extends StatelessWidget {
     return Container(
       height: 74,
       padding: const EdgeInsets.all(14),
-      decoration: _cardDecoration(color: AppColors.white),
+      decoration: _cardDecoration(gradient: warmCardGradient),
       child: Row(
         children: [
           Expanded(
