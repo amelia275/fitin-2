@@ -313,6 +313,16 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Flutter | Tombol `Fetch details from link` mengisi nama/harga otomatis; saat menyimpan, foto link diunggah ke server |
 | Verifikasi | Backend 53/53 lulus (210 assertions), Flutter 81/81 lulus, analyze/Pint bersih |
 
+## Integration test end-to-end (27 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Backend | `EndToEndTest` menjalankan satu alur penuh lewat endpoint nyata: daftar → profil kosong → tambah item → wear → wash → cek wishlist → simpan → beli → insight → update profil → home |
+| Flutter | `integration_test/app_test.dart` ditambahkan (login → Home → Wishlist → Profile dari API sungguhan) |
+| Limitasi lingkungan | `flutter test integration_test -d chrome` belum didukung; Windows butuh Visual Studio toolchain, Android belum ada emulator — jadi file E2E Flutter belum bisa dijalankan di mesin ini |
+| Cara jalankan E2E Flutter | `flutter test integration_test/app_test.dart -d <android-emulator> --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` |
+| Verifikasi | Backend 54/54 lulus (236 assertions); Flutter unit 81/81 lulus, analyze bersih |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).
