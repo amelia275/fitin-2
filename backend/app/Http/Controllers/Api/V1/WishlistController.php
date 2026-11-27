@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\CheckWishlistRequest;
+use App\Http\Requests\Api\V1\PhotoFromUrlRequest;
+use App\Http\Requests\Api\V1\PreviewLinkRequest;
 use App\Http\Requests\Api\V1\StoreWishlistRequest;
+use App\Http\Requests\Api\V1\UploadWishlistPhotoRequest;
 use App\Http\Resources\ItemResource;
 use App\Http\Resources\WishlistItemResource;
 use App\ItemSource;
@@ -14,12 +17,14 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Models\WishlistItem;
 use App\Services\AppCacheService;
+use App\Services\LinkPreviewService;
 use App\Services\WishlistChecker;
 use App\WishlistVerdict;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 
 class WishlistController extends Controller
 {
@@ -50,6 +55,55 @@ class WishlistController extends Controller
         );
 
         return response()->json(['data' => $result]);
+    }
+
+    public function previewLink(
+        PreviewLinkRequest $request,
+        LinkPreviewService $preview,
+    ): JsonResponse {
+        return response()->json([
+            'data' => $preview->fetch($request->string('url')->toString()),
+        ]);
+    }
+
+    public function uploadPhoto(
+        UploadWishlistPhotoRequest $request,
+        WishlistItem $item,
+    ): JsonResponse {
+        $this->authorize('update', $item);
+
+        $path = $request->file('photo')->store(
+            'wishlist/'.$request->user()->id,
+            'local',
+        );
+        $item->update(['photo_path' => $path]);
+        app(AppCacheService::class)->forgetUser($request->user()->id);
+
+        return WishlistItemResource::make($item->load('category'))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function photoFromUrl(
+        PhotoFromUrlRequest $request,
+        WishlistItem $item,
+        LinkPreviewService $preview,
+    ): JsonResponse {
+        $this->authorize('update', $item);
+
+        $bytes = $preview->fetchImage($request->string('url')->toString());
+        if ($bytes === null) {
+            return response()->json(['message' => 'Gambar tidak bisa diunduh'], 422);
+        }
+
+        $path = 'wishlist/'.$request->user()->id.'/'.md5(uniqid('', true)).'.jpg';
+        Storage::disk('local')->put($path, $bytes);
+        $item->update(['photo_path' => $path]);
+        app(AppCacheService::class)->forgetUser($request->user()->id);
+
+        return WishlistItemResource::make($item->load('category'))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function store(StoreWishlistRequest $request): JsonResponse

@@ -70,10 +70,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::prefix('wishlist')->group(function (): void {
         Route::get('/', [WishlistController::class, 'index']);
         Route::post('/check', [WishlistController::class, 'check']);
+        Route::post('/link-preview', [WishlistController::class, 'previewLink']);
         Route::post('/', [WishlistController::class, 'store']);
         Route::get('/{item}', [WishlistController::class, 'show']);
         Route::patch('/{item}', [WishlistController::class, 'update']);
         Route::delete('/{item}', [WishlistController::class, 'destroy']);
         Route::post('/{item}/buy', [WishlistController::class, 'buy']);
+        Route::post('/{item}/photo', [WishlistController::class, 'uploadPhoto']);
+        Route::post('/{item}/photo-from-url', [WishlistController::class, 'photoFromUrl']);
     });
 });

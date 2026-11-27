@@ -458,6 +458,9 @@
   "wishlistNotFoundBody": "Mungkin sudah dihapus atau dibeli.",
   "wishlistBackToWishlist": "Kembali ke wishlist",
   "wishlistLoading": "Memuat wishlist Anda…",
+  "wishlistFetchDetails": "Ambil detail dari tautan",
+  "wishlistLinkPreviewFailed": "Halaman tidak bisa dibaca. Isi detailnya manual ya.",
+  "wishlistPhotoFromLink": "Foto disimpan privat",
 
   "wishlistSaveTitle": "Simpan sesuatu",
   "wishlistSaveSupport": "Tempel tautan dan kami akan mengeceknya untuk Anda.",

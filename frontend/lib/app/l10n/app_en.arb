@@ -419,6 +419,9 @@
   "wishlistNotFoundBody": "It may have been removed or bought already.",
   "wishlistBackToWishlist": "Back to wishlist",
   "wishlistLoading": "Loading your wishlist…",
+  "wishlistFetchDetails": "Fetch details from link",
+  "wishlistLinkPreviewFailed": "Couldn't read that page. Fill in the details manually.",
+  "wishlistPhotoFromLink": "Photo saved privately",
 
   "wishlistSaveTitle": "Save something",
   "wishlistSaveSupport": "Paste a link and we'll check it for you.",

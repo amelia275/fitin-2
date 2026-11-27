@@ -302,6 +302,17 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Test | Mock channel connectivity di `test/connectivity_mock.dart` supaya `flutter test` tidak MissingPluginException |
 | Verifikasi | Flutter `dart analyze` bersih + 81/81 lulus; backend 49/49 lulus; health endpoint `/api/v1/health` ditambahkan |
 
+## Upload foto wishlist + preview link e-commerce (27 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Bisa? | Bisa untuk situs yang memakai metadata Open Graph / JSON-LD; situs yang render via JS atau blokir bot tetap bisa diisi manual |
+| Backend | `POST /wishlist/link-preview` (parse `og:title`, `og:image`, harga) + `POST /wishlist/{id}/photo` + `POST /wishlist/{id}/photo-from-url` |
+| Keamanan | `LinkPreviewService` memblokir URL private/loopback (SSRF), timeout 8 detik, hanya unduh `Content-Type: image/*` |
+| Privasi | Foto dari link diunduh **server** lalu disimpan di disk privat dan dibuka lewat signed URL —Flutter tidak perlu CORS |
+| Flutter | Tombol `Fetch details from link` mengisi nama/harga otomatis; saat menyimpan, foto link diunggah ke server |
+| Verifikasi | Backend 53/53 lulus (210 assertions), Flutter 81/81 lulus, analyze/Pint bersih |
+
 ## Perubahan yang perlu disinkronkan ke Figma
 
 1. Stat bar Home & sapaan Stylist: angka 28/9/5 (D1).

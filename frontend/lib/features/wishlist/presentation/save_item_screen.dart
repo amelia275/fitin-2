@@ -6,6 +6,8 @@ import 'package:fitin_app/app/l10n/generated/app_localizations.dart';
 import 'package:fitin_app/app/theme/app_colors.dart';
 import 'package:fitin_app/app/theme/app_spacing.dart';
 import 'package:fitin_app/app/theme/app_typography.dart';
+import 'package:fitin_app/core/network/api_config.dart';
+import 'package:fitin_app/core/network/api_providers.dart';
 import 'package:fitin_app/core/services/photo_picker.dart';
 import 'package:fitin_app/core/utils/money.dart';
 import 'package:fitin_app/core/widgets/item_photo.dart';
@@ -41,6 +43,8 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
   final _priceController = TextEditingController();
 
   String? _photo;
+  String? _photoUrl;
+  bool _previewing = false;
   String? _linkError;
   String? _nameError;
 
@@ -52,6 +56,35 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
     _nameController.dispose();
     _priceController.dispose();
     super.dispose();
+  }
+
+  Future<void> _fetchLink() async {
+    final link = _linkController.text.trim();
+    if (!ApiConfig.isRemote || link.isEmpty || _previewing) return;
+
+    final l = AppLocalizations.of(context);
+    setState(() => _previewing = true);
+    try {
+      final data = await ref.read(apiActionsProvider).linkPreview(link);
+      final name = data['name'] as String?;
+      final price = data['price'] as num?;
+      final image = data['image_url'] as String?;
+      if (!mounted) return;
+      setState(() {
+        if (name != null && name.isNotEmpty) _nameController.text = name;
+        if (price != null && price > 0) {
+          _priceController.text = formatThousands(price.toInt());
+        }
+        if (image != null && image.isNotEmpty) _photoUrl = image;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.wishlistLinkPreviewFailed)));
+    } finally {
+      if (mounted) setState(() => _previewing = false);
+    }
   }
 
   void _back() {
@@ -152,7 +185,7 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
     context.go('/wishlist');
   }
 
-  void _saveAnyway() {
+  Future<void> _saveAnyway() async {
     final result = _checkResult;
     if (result == null) return;
 
@@ -162,7 +195,7 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
     final link = _linkController.text.trim();
 
     // Fallback aset bila tidak upload foto: gunakan aset kategori atau closet duplicate.
-    final asset = _photo ?? _fallbackAsset(result.category);
+    final asset = _photoUrl ?? _photo ?? _fallbackAsset(result.category);
 
     final save = WishlistSave(
       id: 'wsh-${DateTime.now().microsecondsSinceEpoch}',
@@ -170,7 +203,7 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
       category: result.category,
       colorName: result.colorName,
       colorHex: result.colorHex,
-      asset: asset,
+      asset: _photoUrl ?? asset,
       price: price,
       savedAt: DateTime.now(),
       verdict: result.verdict,
@@ -185,6 +218,22 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
       insteadAssets: result.insteadAssets,
       sourceUrl: link.isEmpty ? null : link,
     );
+
+    if (ApiConfig.isRemote) {
+      final actions = ref.read(apiActionsProvider);
+      final createdId = await actions.addWishlist(save);
+      if (_photoUrl != null && createdId.isNotEmpty) {
+        await actions.wishlistPhotoFromUrl(createdId, _photoUrl!);
+      }
+      if (!mounted) return;
+      ref.invalidate(wishlistProvider);
+      context.go('/wishlist');
+      final remoteL = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(remoteL.wishlistSaveSavedToast)));
+      return;
+    }
 
     ref.read(wishlistProvider.notifier).add(save);
     context.go('/wishlist');
@@ -270,6 +319,24 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
               style: AppType.cardDetail.copyWith(
                 fontSize: 10.5,
                 color: AppColors.destructive,
+              ),
+            ),
+          ],
+          if (ApiConfig.isRemote) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: GestureDetector(
+                key: const ValueKey('save-fetch-link'),
+                onTap: _fetchLink,
+                child: Text(
+                  _previewing ? '…' : l.wishlistFetchDetails,
+                  style: AppType.cardDetail.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.accent1,
+                  ),
+                ),
               ),
             ),
           ],
@@ -386,7 +453,7 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
       category: result.category,
       colorName: result.colorName,
       colorHex: result.colorHex,
-      asset: _photo ?? _fallbackAsset(result.category),
+      asset: _photoUrl ?? _photo ?? _fallbackAsset(result.category),
       price: price,
       savedAt: DateTime.now(),
       verdict: result.verdict,
@@ -428,7 +495,8 @@ class _SaveItemScreenState extends ConsumerState<SaveItemScreen> {
                 fit: StackFit.expand,
                 children: [
                   ItemPhoto(
-                    source: _photo ?? _fallbackAsset(result.category),
+                    source:
+                        _photoUrl ?? _photo ?? _fallbackAsset(result.category),
                     cacheWidth: 800,
                   ),
                   if (price != null)

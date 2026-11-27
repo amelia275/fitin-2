@@ -83,13 +83,27 @@ class ApiActions {
   Future<void> markWashed(String itemId) =>
       _client.post('/closet/$itemId/wash');
 
-  Future<void> addWishlist(WishlistSave save) => _client.post('/wishlist', {
-    'name': save.name,
-    'category': save.category.name,
-    'price': save.price,
-    'url': save.sourceUrl,
-    'color_name': save.colorName,
-  });
+  Future<String> addWishlist(WishlistSave save) async {
+    final payload = await _client.post('/wishlist', {
+      'name': save.name,
+      'category': save.category.name,
+      'price': save.price,
+      'url': save.sourceUrl,
+      'color_name': save.colorName,
+    });
+    return (_data(payload)['id'] ?? '').toString();
+  }
+
+  Future<Map<String, Object?>> linkPreview(String url) async {
+    final payload = await _client.post('/wishlist/link-preview', {'url': url});
+    final data = _data(payload);
+    return data['data'] is Map
+        ? Map<String, Object?>.from(data['data'] as Map)
+        : const {};
+  }
+
+  Future<void> wishlistPhotoFromUrl(String saveId, String url) =>
+      _client.post('/wishlist/$saveId/photo-from-url', {'url': url});
 
   Future<void> removeWishlist(String id) => _client.delete('/wishlist/$id');
 
