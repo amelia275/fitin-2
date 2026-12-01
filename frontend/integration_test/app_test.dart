@@ -12,9 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('login lalu cek Home, Wishlist, dan Profile dari API', (
-    tester,
-  ) async {
+  testWidgets('daftar akun baru lalu cek empty state dari API', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
@@ -22,29 +20,39 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: FitInApp()));
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    // Mode API selalu mulai dari layar masuk.
+    // Mode API selalu mulai dari layar masuk. Daftar akun baru supaya
+    // hasilnya benar-benar kondisi perangkat baru (tanpa data demo).
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+
+    final email = 'e2e-${DateTime.now().microsecondsSinceEpoch}@example.com';
     await tester.enterText(
-      find.byKey(const ValueKey('auth-email')),
-      'ayu.prameswari@gmail.com',
+      find.byKey(const ValueKey('auth-signup-name')),
+      'New User',
     );
     await tester.enterText(
-      find.byKey(const ValueKey('auth-password')),
+      find.byKey(const ValueKey('auth-signup-email')),
+      email,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('auth-signup-password')),
       'password123',
     );
-    await tester.tap(find.byKey(const ValueKey('auth-sign-in')));
-    await tester.pumpAndSettle(const Duration(seconds: 3));
+    await tester.enterText(
+      find.byKey(const ValueKey('auth-signup-confirm')),
+      'password123',
+    );
+    await tester.tap(find.byKey(const ValueKey('auth-create')));
+    await tester.pumpAndSettle(const Duration(seconds: 4));
 
-    expect(find.text('Wishlist'), findsWidgets);
-    expect(find.text('0 saves'), findsNothing);
+    expect(find.text('Your closet is empty'), findsOneWidget);
 
     await tester.tap(find.text('Wishlist').last);
     await tester.pumpAndSettle(const Duration(seconds: 2));
-    expect(find.textContaining('Rp 2.447.000 in mind'), findsOneWidget);
+    expect(find.text('Nothing saved yet'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Profile'));
     await tester.pumpAndSettle(const Duration(seconds: 2));
-    expect(find.text('42'), findsOneWidget);
-    expect(find.text('86'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
   });
 }

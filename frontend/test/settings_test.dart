@@ -3,6 +3,7 @@ import 'package:fitin_app/features/auth/application/auth_providers.dart';
 import 'package:fitin_app/features/auth/data/auth_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
+import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
 import 'package:fitin_app/features/profile/application/profile_providers.dart';
 import 'package:fitin_app/features/profile/data/profile_repository.dart';
@@ -32,7 +33,9 @@ Future<void> pumpSettings(
     ProviderScope(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
-        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        closetRepositoryProvider.overrideWithValue(
+          MemoryClosetRepository(seedCloset()),
+        ),
         wishlistRepositoryProvider.overrideWithValue(
           MemoryWishlistRepository(),
         ),
@@ -75,7 +78,9 @@ void main() {
       ProviderScope(
         overrides: [
           heroAutoAdvanceProvider.overrideWithValue(false),
-          closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+          closetRepositoryProvider.overrideWithValue(
+            MemoryClosetRepository(seedCloset()),
+          ),
           wishlistRepositoryProvider.overrideWithValue(
             MemoryWishlistRepository(),
           ),

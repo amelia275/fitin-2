@@ -20,6 +20,7 @@ import 'package:fitin_app/features/insights/data/insights_seed.dart';
 import 'package:fitin_app/features/wishlist/application/purchase_receipt.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_seed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -88,10 +89,12 @@ void main() {
   Future<GlobalKey> pumpApp(
     WidgetTester tester,
     String location, {
+    ClosetRepository? closetRepository,
     WishlistRepository? wishlistRepository,
     WearLogRepository? wearLogRepository,
     DateTime? insightsNow,
     Object? extra,
+    bool showSplash = false,
     List<Override> overrides = const [],
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -106,10 +109,10 @@ void main() {
           overrides: [
             heroAutoAdvanceProvider.overrideWithValue(false),
             closetRepositoryProvider.overrideWithValue(
-              MemoryClosetRepository(),
+              closetRepository ?? MemoryClosetRepository(seedCloset()),
             ),
             wishlistRepositoryProvider.overrideWithValue(
-              wishlistRepository ?? MemoryWishlistRepository(),
+              wishlistRepository ?? MemoryWishlistRepository(seedWishlist()),
             ),
             wearLogRepositoryProvider.overrideWithValue(
               wearLogRepository ?? MemoryWearLogRepository(),
@@ -122,7 +125,11 @@ void main() {
             colourDetectorProvider.overrideWithValue(_PreviewDetector()),
             ...overrides,
           ],
-          child: FitInApp(initialLocation: location, extra: extra),
+          child: FitInApp(
+            initialLocation: location,
+            extra: extra,
+            showSplash: showSplash,
+          ),
         ),
       ),
     );
@@ -272,6 +279,21 @@ void main() {
     await shoot(tester, settingsKey, 'settings-notifications');
   });
 
+  testWidgets('preview splash', (tester) async {
+    const session = AuthSession(signedIn: false, onboardingDone: true);
+    final key = await pumpApp(
+      tester,
+      '/auth',
+      showSplash: true,
+      overrides: [
+        authRepositoryProvider.overrideWithValue(MemoryAuthRepository(session)),
+      ],
+    );
+    // Biarkan animasi masuk wordmark selesai, tanpa melewati durasi tahan.
+    await tester.pump(const Duration(milliseconds: 2000));
+    await shoot(tester, key, 'splash');
+  });
+
   testWidgets('preview part 9', (tester) async {
     const session = AuthSession(signedIn: false, onboardingDone: true);
     final key = await pumpApp(
@@ -341,6 +363,43 @@ void main() {
     final now = DateTime(2026, 11, 28);
     final key = await pumpApp(tester, '/insights', insightsNow: now);
     await shoot(tester, key, 'insights-09a-empty');
+  });
+
+  testWidgets('preview empty states', (tester) async {
+    ClosetRepository emptyCloset() => MemoryClosetRepository(const []);
+    WishlistRepository emptyWishlist() => MemoryWishlistRepository(const []);
+
+    var key = await pumpApp(
+      tester,
+      '/home',
+      closetRepository: emptyCloset(),
+      wishlistRepository: emptyWishlist(),
+    );
+    await shoot(tester, key, 'home-empty');
+
+    key = await pumpApp(
+      tester,
+      '/closet',
+      closetRepository: emptyCloset(),
+      wishlistRepository: emptyWishlist(),
+    );
+    await shoot(tester, key, 'closet-02b-empty');
+
+    key = await pumpApp(
+      tester,
+      '/stylist',
+      closetRepository: emptyCloset(),
+      wishlistRepository: emptyWishlist(),
+    );
+    await shoot(tester, key, 'stylist-empty-closet');
+
+    key = await pumpApp(
+      tester,
+      '/wishlist',
+      closetRepository: emptyCloset(),
+      wishlistRepository: emptyWishlist(),
+    );
+    await shoot(tester, key, 'wishlist-08b-empty');
   });
 
   testWidgets('preview part 5c', (tester) async {

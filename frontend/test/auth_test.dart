@@ -78,7 +78,7 @@ void main() {
       expect(find.byKey(const ValueKey('auth-password')), findsOneWidget);
       expect(find.byKey(const ValueKey('auth-sign-in')), findsOneWidget);
       expect(find.text('Continue with Google'), findsOneWidget);
-      expect(find.text('Continue with Apple'), findsOneWidget);
+      expect(find.text('Continue with Apple'), findsNothing);
       expect(find.text('See how FitIn works'), findsOneWidget);
     });
 

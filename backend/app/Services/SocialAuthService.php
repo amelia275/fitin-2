@@ -21,9 +21,6 @@ class SocialAuthService
     {
         $providerUserId = (string) ($profile['provider_user_id'] ?? '');
         $email = $profile['email'] ?? null;
-        if (($email === null || $email === '') && $provider === SocialProvider::Apple) {
-            $email = $providerUserId.'@privaterelay.appleid.com';
-        }
 
         $identity = SocialIdentity::where('provider', $provider->value)
             ->where('provider_user_id', $providerUserId)

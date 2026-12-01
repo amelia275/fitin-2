@@ -1,6 +1,7 @@
 import 'package:fitin_app/app/app.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
+import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
 import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
 import 'package:fitin_app/core/widgets/primary_button.dart';
@@ -11,6 +12,7 @@ import 'package:fitin_app/features/profile/data/profile_repository.dart';
 import 'package:fitin_app/features/profile/domain/user_profile.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_seed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,9 +44,11 @@ Future<void> pumpProfile(
     ProviderScope(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
-        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        closetRepositoryProvider.overrideWithValue(
+          MemoryClosetRepository(seedCloset()),
+        ),
         wishlistRepositoryProvider.overrideWithValue(
-          MemoryWishlistRepository(),
+          MemoryWishlistRepository(seedWishlist()),
         ),
         wearLogRepositoryProvider.overrideWithValue(MemoryWearLogRepository()),
         profileRepositoryProvider.overrideWithValue(repository),

@@ -42,13 +42,15 @@ class MockHomeRepository implements HomeRepository {
           scrimOpacity: 0.46,
         ),
       ],
+      // Angka wishlist selalu ditimpa homeFeedProvider dari wishlistProvider,
+      // jadi default ikut kosong seperti perangkat baru.
       wishlist: WishlistSummary(
-        count: 3,
-        totalValue: 2447000,
-        worthIt: 1,
-        unchecked: 1,
-        skip: 1,
-        topAsset: 'assets/images/wishlist_tote.png',
+        count: 0,
+        totalValue: 0,
+        worthIt: 0,
+        unchecked: 0,
+        skip: 0,
+        topAsset: '',
       ),
       stylist: StylistPrompt(
         place: 'Campus',

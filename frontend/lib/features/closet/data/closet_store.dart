@@ -7,26 +7,18 @@ import 'package:fitin_app/core/network/api_actions.dart';
 import 'package:fitin_app/core/network/api_config.dart';
 import 'package:fitin_app/core/network/api_providers.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
-import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
 
 /// Satu sumber kebenaran untuk isi closet.
 ///
-/// Saat aplikasi dibuka, isi lemari dibaca dari penyimpanan lokal. Seed 42
-/// item hanya dipakai **sekali** ketika perangkat belum punya data (data
-/// demo); setelah itu yang tampil selalu item milik user. Setiap mutasi
-/// langsung disimpan, jadi item hasil kamera tidak hilang saat app ditutup.
+/// Perangkat baru mulai dengan lemari **kosong** — tidak ada item demo.
+/// Yang tampil selalu item milik user. Setiap mutasi langsung disimpan, jadi
+/// item hasil kamera tidak hilang saat app ditutup.
 class ClosetNotifier extends AsyncNotifier<List<ClosetItem>> {
   @override
   Future<List<ClosetItem>> build() async {
     final repository = ref.watch(closetRepositoryProvider);
-    final stored = await repository.load();
-    if (stored != null) return stored;
-
-    final seeded = seedCloset();
-    // Ditulis sekali: kalau user menghapus semua item, demo tidak muncul lagi.
-    await _save(seeded);
-    return seeded;
+    return await repository.load() ?? const <ClosetItem>[];
   }
 
   List<ClosetItem> get _items => state.value ?? const [];

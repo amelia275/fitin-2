@@ -13,6 +13,7 @@ import 'package:fitin_app/features/stylist/domain/stylist_brief.dart';
 import 'package:fitin_app/features/stylist/domain/stylist_engine.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_seed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -35,6 +36,7 @@ Future<void> pumpStylist(
   WidgetTester tester, {
   String location = '/stylist',
   Object? extra,
+  ClosetRepository? closetRepository,
   WearLogRepository? wearLogRepository,
   List<Override> overrides = const [],
 }) async {
@@ -43,9 +45,11 @@ Future<void> pumpStylist(
     ProviderScope(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
-        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        closetRepositoryProvider.overrideWithValue(
+          closetRepository ?? MemoryClosetRepository(seedCloset()),
+        ),
         wishlistRepositoryProvider.overrideWithValue(
-          MemoryWishlistRepository(),
+          MemoryWishlistRepository(seedWishlist()),
         ),
         wearLogRepositoryProvider.overrideWithValue(
           wearLogRepository ?? MemoryWearLogRepository(),
@@ -152,6 +156,24 @@ void main() {
 
       expect(wearLogs.saveCount, greaterThan(0));
       expect((await wearLogs.load()).length, 4);
+    });
+
+    testWidgets('lemari kosong menampilkan ajakan tambah item', (tester) async {
+      await pumpStylist(
+        tester,
+        closetRepository: MemoryClosetRepository(const []),
+      );
+
+      expect(find.text('Your closet is empty'), findsOneWidget);
+      expect(find.textContaining('Wash '), findsNothing);
+      expect(
+        find.byKey(const ValueKey('stylist-empty-closet')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('stylist-empty-closet')));
+      await tester.pumpAndSettle();
+      expect(find.text('Your closet is empty'), findsNothing);
     });
 
     testWidgets('ready < 3 menampilkan state khusus', (tester) async {

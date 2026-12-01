@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -16,8 +17,17 @@ class ProfileTest extends TestCase
         $this->getJson('/api/v1/profile')->assertUnauthorized();
     }
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     public function test_profile_menampilkan_statistik_dari_seeder(): void
     {
+        // "wears_logged" dihitung untuk bulan berjalan; kunci waktunya supaya
+        // test tidak berubah saat tanggal sistem berganti bulan.
+        $this->travelTo(Carbon::parse('2026-11-28 12:00:00'));
         $this->seed(DemoSeeder::class);
         $user = User::where('email', 'ayu.prameswari@gmail.com')->firstOrFail();
         $token = $user->createToken('test')->plainTextToken;

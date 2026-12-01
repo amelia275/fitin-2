@@ -8,8 +8,8 @@ import 'package:fitin_app/features/closet/domain/closet_item.dart';
 /// Kontrak penyimpanan isi closet.
 ///
 /// `load()` mengembalikan `null` bila perangkat **belum pernah** punya data
-/// (pemasangan baru) — di situlah seed demo dipakai. List kosong berarti user
-/// memang sudah menghapus semua item, jadi demo tidak boleh muncul lagi.
+/// (pemasangan baru). [ClosetNotifier] menerjemahkannya jadi lemari kosong;
+/// tidak ada item demo yang ditulis otomatis.
 abstract interface class ClosetRepository {
   Future<List<ClosetItem>?> load();
 
@@ -43,7 +43,7 @@ class LocalClosetRepository implements ClosetRepository {
           if (entry is Map<String, Object?>) ClosetItem.fromJson(entry),
       ];
     } catch (error) {
-      // Data rusak/tidak dikenal: kembali ke seed daripada crash.
+      // Data rusak/tidak dikenal: anggap kosong daripada crash.
       debugPrint('Closet lokal tidak bisa dibaca: $error');
       return null;
     }

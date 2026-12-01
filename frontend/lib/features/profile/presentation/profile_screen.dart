@@ -791,7 +791,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
         children: [
           _sheetTitle(l.profileEditNameEmailTitle),
           const SizedBox(height: 16),
-          _field(l.profileNameLabel, _name, widget.profile.name),
+          _field(l.profileNameLabel, _name, l.profileNameHint),
           const SizedBox(height: 14),
           _field(
             l.profileEmailLabel,

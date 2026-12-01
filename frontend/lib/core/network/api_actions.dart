@@ -19,7 +19,7 @@ class ApiActions {
       'password': password,
     });
     final data = _data(payload);
-    await _client.setToken(data['token'] as String?);
+    await _client.setToken(_tokenFrom(payload));
     return data;
   }
 
@@ -35,7 +35,7 @@ class ApiActions {
       'password_confirmation': password,
     });
     final data = _data(payload);
-    await _client.setToken(data['token'] as String?);
+    await _client.setToken(_tokenFrom(payload));
     return data;
   }
 
@@ -136,6 +136,21 @@ class ApiActions {
       for (final entry in looks)
         if (entry is Map) stylistLookFromApi(Map<String, Object?>.from(entry)),
     ];
+  }
+
+  /// Backend meletakkan token di root respons (`{data: {...}, token: ...}`),
+  /// bukan di dalam `data`. `_data` sengaja membongkar `data` untuk mapper,
+  /// jadi token harus diambil langsung dari payload sebelum dibongkar.
+  String? _tokenFrom(Object? payload) {
+    if (payload is! Map) return null;
+    final token = payload['token'];
+    if (token is String && token.isNotEmpty) return token;
+    final data = payload['data'];
+    if (data is Map) {
+      final nested = data['token'];
+      if (nested is String && nested.isNotEmpty) return nested;
+    }
+    return null;
   }
 
   Map<String, Object?> _data(Object? payload) {

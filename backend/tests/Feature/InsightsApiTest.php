@@ -6,14 +6,24 @@ use App\Models\InsightSnapshot;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class InsightsApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     public function test_insights_menghitung_dari_data_demo(): void
     {
+        // Seeder memakai tanggal relatif terhadap "hari ini". Kunci di akhir
+        // November supaya angknya tidak bergeser saat suite jalan di bulan lain.
+        $this->travelTo(Carbon::parse('2026-11-28 12:00:00'));
         $this->seed(DemoSeeder::class);
         $user = User::where('email', 'ayu.prameswari@gmail.com')->firstOrFail();
 

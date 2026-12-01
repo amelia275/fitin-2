@@ -45,18 +45,24 @@ class SocialAuthTest extends TestCase
         $this->assertDatabaseHas('social_identities', ['provider_user_id' => 'google-456']);
     }
 
-    public function test_apple_tanpa_email_memakai_email_relay(): void
+    public function test_redirect_google_menghasilkan_url_persetujuan(): void
     {
-        $result = app(SocialAuthService::class)->link(SocialProvider::Apple, [
-            'provider_user_id' => 'apple-789',
-            'email' => null,
-            'name' => null,
-        ]);
+        $response = $this->getJson('/api/v1/auth/social/google/redirect');
 
-        $this->assertStringEndsWith(
-            '@privaterelay.appleid.com',
-            $result['user']->email,
+        $response->assertOk();
+        $this->assertStringStartsWith(
+            'https://accounts.google.com/',
+            $response->json('data.url'),
         );
+    }
+
+    public function test_provider_apple_tidak_lagi_didukung(): void
+    {
+        $this->getJson('/api/v1/auth/social/apple/redirect')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['provider']);
+
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_provider_tidak_dikenal_ditolak(): void

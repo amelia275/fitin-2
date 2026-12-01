@@ -7,24 +7,18 @@ import 'package:fitin_app/core/network/api_actions.dart';
 import 'package:fitin_app/core/network/api_config.dart';
 import 'package:fitin_app/core/network/api_providers.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
-import 'package:fitin_app/features/wishlist/data/wishlist_seed.dart';
 import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
 
 /// Satu sumber kebenaran untuk isi wishlist.
 ///
-/// Seed 3 save hanya dipakai **sekali** ketika perangkat belum punya data.
-/// Setiap mutasi (tambah, hapus, keep, beli) langsung disimpan, jadi keputusan
-/// user tetap ada setelah aplikasi ditutup (PRD R-6.6).
+/// Perangkat baru mulai dengan wishlist **kosong**. Setiap mutasi (tambah,
+/// hapus, keep, beli) langsung disimpan, jadi keputusan user tetap ada
+/// setelah aplikasi ditutup (PRD R-6.6).
 class WishlistNotifier extends AsyncNotifier<List<WishlistSave>> {
   @override
   Future<List<WishlistSave>> build() async {
     final repository = ref.watch(wishlistRepositoryProvider);
-    final stored = await repository.load();
-    if (stored != null) return stored;
-
-    final seeded = seedWishlist();
-    await _save(seeded);
-    return seeded;
+    return await repository.load() ?? const <WishlistSave>[];
   }
 
   List<WishlistSave> get _saves => state.value ?? const [];

@@ -22,5 +22,5 @@ Future<void> main() async {
   );
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
-  runApp(const ProviderScope(child: FitInApp()));
+  runApp(const ProviderScope(child: FitInApp(showSplash: true)));
 }

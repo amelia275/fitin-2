@@ -11,6 +11,7 @@ import 'package:fitin_app/features/insights/data/insights_seed.dart';
 import 'package:fitin_app/features/insights/domain/insights_calculator.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_seed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,9 +35,11 @@ Future<void> pumpInsights(
     ProviderScope(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
-        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        closetRepositoryProvider.overrideWithValue(
+          MemoryClosetRepository(seedCloset(now: _now)),
+        ),
         wishlistRepositoryProvider.overrideWithValue(
-          MemoryWishlistRepository(),
+          MemoryWishlistRepository(seedWishlist()),
         ),
         wearLogRepositoryProvider.overrideWithValue(
           MemoryWearLogRepository(logs),

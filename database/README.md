@@ -22,7 +22,8 @@ database/
 ## Seed
 
 - `seed/photos/` berisi 4 foto contoh (blouse, trousers, sneakers, tote) yang diekspor dari Figma.
-- `seed/fixtures.json` berisi 42 item, 86 wear log, 3 save, 12 look — dipakai `DemoSeeder` supaya app langsung tampil seperti desain.
-- Angka status mengikuti keputusan D1: 28 ready / 9 needs wash / 5 in laundry.
+- `php artisan migrate --seed` sekarang hanya mengisi 5 kategori. Lemari dan wishlist sengaja dikosongkan supaya aplikasi terasa seperti perangkat baru.
+- Data demo (42 item, 86 wear log, 3 save, 12 look) masih tersedia sebagai fixture eksplisit: `php artisan db:seed --class=DemoSeeder`. Tidak dijalankan otomatis.
+- Kode DemoSeeder memakai angka D1 (28 ready / 9 needs wash / 5 in laundry), tetapi itu bukan angka aplikasi nyata.
 
 Jangan simpan data pribadi nyata di folder ini.

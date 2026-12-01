@@ -7,17 +7,17 @@ use App\Services\SocialAuthService;
 use App\SocialProvider;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Socialite;
 use Illuminate\Validation\ValidationException;
+use Laravel\Socialite\Facades\Socialite;
 
 class SocialAuthController extends Controller
 {
     public function redirect(string $provider): JsonResponse
     {
         $socialProvider = $this->parseProvider($provider);
-        $url = Socialite::driver($socialProvider->value)->redirect()->getUrl();
+        $redirect = Socialite::driver($socialProvider->value)->redirect();
 
-        return response()->json(['data' => ['url' => $url]]);
+        return response()->json(['data' => ['url' => $redirect->getTargetUrl()]]);
     }
 
     public function callback(

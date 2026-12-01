@@ -7,9 +7,9 @@ import 'package:fitin_app/features/wishlist/domain/wishlist_save.dart';
 
 /// Kontrak penyimpanan wishlist.
 ///
-/// `load()` mengembalikan `null` bila perangkat belum pernah punya data —
-/// di situlah seed demo dipakai. List kosong berarti user memang sudah
-/// menghapus semua save, jadi demo tidak muncul lagi.
+/// `load()` mengembalikan `null` bila perangkat belum pernah punya data.
+/// [WishlistNotifier] menerjemahkannya jadi wishlist kosong; tidak ada save
+/// demo yang ditulis otomatis.
 abstract interface class WishlistRepository {
   Future<List<WishlistSave>?> load();
 
@@ -40,7 +40,7 @@ class LocalWishlistRepository implements WishlistRepository {
           if (entry is Map<String, Object?>) WishlistSave.fromJson(entry),
       ];
     } catch (error) {
-      // Data rusak / plugin tidak tersedia: kembali ke seed daripada crash.
+      // Data rusak / plugin tidak tersedia: anggap kosong daripada crash.
       debugPrint('Wishlist lokal tidak bisa dibaca: $error');
       return null;
     }

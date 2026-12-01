@@ -2,6 +2,55 @@
 
 Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan, dampak.
 
+## Splash screen & welcome slide (30 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Alur | **Splash 3 detik** → slide ke **welcome 3 slide** (pengguna baru) → `Sign in`. Setelah welcome selesai, aplikasi berikutnya: splash → langsung `Sign in`/Home. Splash bergeser keluar ke kiri sementara layar tujuan masuk dari kanan (620 ms, `Curves.easeInOutCubic`); keduanya bergerak dengan kecepatan sama sehingga tidak ada celah. |
+| Implementasi | `lib/app/splash_screen.dart` (visual, animasi masuk 1,3 dtk + progress 3 dtk), `lib/app/splash_gate.dart` (timer & slide), `lib/app/welcome_gate.dart` (isi route `/welcome`: pilih onboarding atau langsung ke layar masuk). |
+| Kapan aktif | Hanya `main.dart` yang memakai `FitInApp(showSplash: true)`; route awal menjadi `/welcome`. Widget test/preview memakai default `false`, jadi 81 test lama tidak menunggu animasi. |
+| Welcome | Tiga slide lama dipakai ulang (`OnboardingScreen`): closet, beli lebih sedikit, dan stylist. Tombol **Get started/Skip** menandai onboarding selesai lalu ke `/auth` (mode API) atau `/home` (mode lokal). |
+| Sekali saja | `OnboardingStore` (`shared_preferences` key `auth.onboardingDone`) menyimpan status welcome **per perangkat**. Ini sumber utama keputusan, jadi pengguna yang masih punya token lama pun melihat welcome sekali setelah pembaruan. |
+| Pengguna lama | Setelah penanda `true`, `WelcomeGate` membaca sesi dan langsung memilih `/auth` atau `/home` di belakang splash. Jadi tidak ada kedipan onboarding pada pembukaan berikutnya. |
+| Visual | Gradasi `warmStart → warmEnd`, badge hanger, wordmark `fitin`, tagline `splashTagline` (EN/ID), progress bar tipis. Semua memakai token `AppColors`/`AppType`. |
+| Android native | `launch_background.xml`, `NormalTheme`, dan `values-v31` memakai `@color/splash_background` (`#FBF3E9`) supaya tidak ada kedipan putih sebelum frame Flutter pertama. |
+| Interaksi | Layar di belakang splash di-`IgnorePointer` + `ExcludeSemantics` selama splash, jadi ketukan/screen reader tidak bocor ke form login. |
+| Uji | `test/splash_test.dart`: splash masih ada di detik ke-2, lalu slide ke welcome; pengguna lama langsung ke form masuk tanpa welcome; tanpa `showSplash` tidak ada splash. Flutter **84/84 lulus**, `dart analyze` bersih. Preview: `docs/preview/splash.png`. |
+
+## Perbaikan gagal load Home (30 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Gejala | Setelah masuk, Home menampilkan “Couldn't load your home”. CDP Chrome menunjukkan `flutter.auth.token` **tidak ada**, sehingga request `/home` dikirim tanpa header `Authorization` dan ditolak 401. Endpoint backend sendiri sudah 200. |
+| Akar 1 | `ApiActions.login/register` mengambil token dari `_data(payload)`, padahal backend mengirim token di **root** respons (`{data: {...}, token: ...}`). Hasilnya `setToken(null)` → token tidak pernah tersimpan. Dicari dari payload root (dengan fallback ke `data`) lewat `_tokenFrom`. |
+| Akar 2 | `ApiAuthRepository.load()` mengecek `_client.hasToken` sebelum `loadToken()` dipanggil. Field `_token` masih kosong saat aplikasi start, jadi token di `shared_preferences` tidak pernah dipakai. Sekarang `loadToken()` dipanggil lebih dulu. |
+| Uji regresi | `test/api_client_test.dart` (3 test): token root respons tersimpan saat login/register, token lama dibaca ulang saat start dan dipakai di request berikutnya. Flutter **88/88 lulus**, `dart analyze` bersih. |
+| Verifikasi Chrome | Sign in via UI → token `17\|...` tersimpan, `GET /home` mengirim Bearer dan balas 200, Home merender data nyata (42 item / 28 / 9 / 5). Refresh → `/auth/me` + `/home` tetap mengirim Bearer, pengguna tidak dilempar ke form masuk. |
+
+## Sapaan nama & welcome visual (1 Des 2026)
+
+| Item | Keputusan |
+|---|---|
+| Nama | Field **Name** di create account dan sheet edit profile dipakai sebagai sapaan Home. Bug: alur masuk menimpa nama profil dengan bagian sebelum `@` dari email; sekarang `AuthScreen` mengambil nama dari sesi hasil `/auth/login`. Ditambah hint di kedua form supaya fungsinya jelas. Tidak ada field/username baru dan tidak ada migrasi. |
+| Welcome | Onboarding 3 slide di-upgrade: latar gradasi hangat, wordmark `fitin`, tombol Skip berbentuk pill, kartu foto radius 22 dengan shadow + badge `01 / 03`, aksen lingkaran, dan progress bar 3 segmen yang beranimasi. Copy, urutan slide, dan `ValueKey` lama tidak diubah. |
+| Uji | `test/splash_test.dart`, `auth_test.dart`, dan `preview_test.dart` tetap hijau; Flutter **92/92 lulus**, `dart analyze` bersih. Preview: `docs/preview/onboarding-01.png`. |
+
+## Mulai dari nol, tanpa data demo (1 Des 2026)
+
+Keputusan user: angka contoh 42/28/9/5 terlalu terasa seperti demo. Aplikasi harus terasa seperti perangkat baru yang belum pernah dipakai. Ini menggantikan perilaku seed otomatis pada keputusan Part 3/5a dan tabel DemoSeeder di B2 — bukan menghapus data lama pengguna.
+
+| Item | Keputusan |
+|---|---|
+| Frontend | `ClosetNotifier.build()` dan `WishlistNotifier.build()` mengembalikan list kosong bila penyimpanan belum ada. Tidak ada `seedCloset()` / `seedWishlist()` yang ditulis otomatis. Fungsi seed tetap ada sebagai fixture test/pratinjau. |
+| Backend | `DatabaseSeeder` hanya memanggil `CategorySeeder` (data referensi). `DemoSeeder` tidak dipanggil otomatis, tetap bisa dijalankan eksplisit untuk demo/test. |
+| Empty state | Closet 02b, Home `_HomeEmpty`, Wishlist 08b, Insights 09a, dan state baru Stylist "Your closet is empty" + CTA tambah item. Copy wishlist khusus saat `pieceCount == 0` (`wishlistEmptyBodyFresh`, `wishlistNoteFresh`, EN/ID). |
+| Home kosong tidak sepi | Home kosong tetap memakai hero carousel 3 slide (copy perkenalan, bukan data palsu) dan checklist "Getting Started" 3 langkah. Progres dihitung dari state nyata: item > 0, wear log > 0, wishlist > 0. Tombol utama langsung ke `/closet/add`. Preview: `docs/preview/home-empty.png`. |
+| Akun lama | Data yang sudah tersimpan tidak dihapus atau ditimpa. Hanya perangkat/akun baru yang kosong. |
+| Test | Seed dipakai eksplisit lewat `MemoryClosetRepository(seedCloset())` dll. Test baru: perangkat baru tidak menulis data contoh, Stylist empty, wishlist fresh copy, dan backend `EmptyAccountTest` (seed + akun baru kosong). |
+| Login setelah error | `AuthNotifier` sekarang invalidate `homeContentProvider`, `closetProvider`, `wishlistProvider`, `wearLogProvider`, dan `profileProvider` setelah masuk/keluar/callback OAuth. Tanpa ini, error 401 yang terjadi sebelum token tersedia tetap tampil setelah login sampai user menekan Try again. |
+| Stabilitas test | `InsightsApiTest` dan `ProfileTest` mengunci waktu ke 28 Nov 2026 karena seeder memakai tanggal relatif; sebelumnya gagal setelah tanggal sistem berganti bulan. |
+| Verifikasi | Flutter **92/92 lulus**, `dart analyze` bersih; backend **57/57 lulus** (267 assertions), Pint bersih. Preview baru: `home-empty.png`, `stylist-empty-closet.png`, `closet-02b-empty.png`, `wishlist-08b-empty.png`. |
+
 ## v0.2 — 18 Nov 2026 (PRD disetujui)
 
 | ID | Keputusan | Alasan | Dampak |
@@ -322,6 +371,31 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Limitasi lingkungan | `flutter test integration_test -d chrome` belum didukung; Windows butuh Visual Studio toolchain, Android belum ada emulator — jadi file E2E Flutter belum bisa dijalankan di mesin ini |
 | Cara jalankan E2E Flutter | `flutter test integration_test/app_test.dart -d <android-emulator> --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` |
 | Verifikasi | Backend 54/54 lulus (236 assertions); Flutter unit 81/81 lulus, analyze bersih |
+
+## Google OAuth aktif (27 Nov 2026)
+
+| Item | Keputusan |
+|---|---|
+| Kredensial | User mengisi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URL` di `backend/.env`. Redirect = `http://localhost:8000/api/v1/auth/social/google/callback`, sesuai OAuth client tipe **Web application**. |
+| Bug 1 | `SocialAuthController` meng-import `Illuminate\Support\Facades\Socialite` (tidak ada). Diganti ke `Laravel\Socialite\Facades\Socialite` — facade resmi `laravel/socialite 5.33`. |
+| Bug 2 | Route `/auth/social/{provider}/redirect|callback` tidak punya session, sehingga Socialite gagal dengan `Session store not set on request`. Kedua route diberi middleware `web` (StartSession) agar `state` tersimpan. |
+| Bug 3 | Socialite 5.33 mengembalikan `RedirectResponse` dari `redirect()`, bukan objek dengan `getUrl()`. Controller memakai `getTargetUrl()`. |
+| Test | Test baru `test_redirect_google_menghasilkan_url_persetujuan` mengecek URL diawali `https://accounts.google.com/`. Backend **55/55 lulus** (241 assertions), Pint bersih. |
+| Verifikasi live | `GET /api/v1/auth/social/google/redirect` → HTTP 200, host `accounts.google.com`, `client_id` terbaca, `redirect_uri` persis, parameter `state` ada. |
+| Catatan mobile | `FRONTEND_SOCIAL_CALLBACK` masih `http://localhost:8080/...`; ini benar untuk Flutter web, tapi di APK `localhost` = HP itu sendiri. Perlu deep link sebelum rilis Android (belum dikerjakan). |
+
+## Apple dihapus, Google saja (27 Nov 2026)
+
+Keputusan user: tidak akan membuat akun Apple Developer berbayar, jadi **Sign in with Apple dihapus total**. Ini menggantikan bagian Apple pada D3 dan R-1.9 di PRD (dokumen lama dibiarkan sebagai arsip, bukan spesifikasi aktif).
+
+| Item | Keputusan |
+|---|---|
+| Alasan | Sign in with Apple wajib hanya untuk iOS App Store; target saat ini Android/APK. Akun Apple Developer gratis tidak bisa membuat App ID/Services ID/Key, dan tidak bisa upload TestFlight. |
+| Flutter | Enum `AuthProviderKind` tinggal `email, google`; tombol dan sheet relay Apple dihapus; key ARB `authApple`, `authAppleRelayTitle`, `authAppleRelayBody`, `authHideEmail`, `authContinue` dihapus lalu `flutter gen-l10n` dijalankan. |
+| Backend | `SocialProvider` tinggal `Google`; `SocialAuthService` tidak lagi membuat email relay; blok `apple` di `config/services.php` dan `APPLE_*` di `.env` dihapus. Endpoint `/auth/social/apple/...` sekarang ditolak 422. |
+| Dependency | `socialiteproviders/apple` sengaja **tetap terpasang** (tidak ada perubahan dependency); tidak dipakai, tidak dihapus tanpa persetujuan terpisah. |
+| Google | Kredensial ditempatkan di `backend/.env`: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URL`. Tipe OAuth client = **Web application**, redirect = `APP_URL/api/v1/auth/social/google/callback`. |
+| Verifikasi | Flutter 81/81 lulus, `dart analyze` bersih; backend 54/54 lulus (239 assertions), Pint bersih; `auth_test` sekarang menegaskan tombol Apple tidak tampil. |
 
 ## Visual polish (27 Nov 2026)
 

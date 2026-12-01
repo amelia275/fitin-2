@@ -16,8 +16,12 @@ Route::prefix('auth')->group(function (): void {
     Route::middleware('throttle:10,1')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
-        Route::get('/social/{provider}/redirect', [SocialAuthController::class, 'redirect']);
-        Route::get('/social/{provider}/callback', [SocialAuthController::class, 'callback']);
+        // Socialite menyimpan `state` di session, jadi dua route ini
+        // memakai middleware web (StartSession) meski berada di prefix api/v1.
+        Route::get('/social/{provider}/redirect', [SocialAuthController::class, 'redirect'])
+            ->middleware('web');
+        Route::get('/social/{provider}/callback', [SocialAuthController::class, 'callback'])
+            ->middleware('web');
     });
 });
 

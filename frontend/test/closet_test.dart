@@ -7,6 +7,7 @@ import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
+import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/closet/data/closet_store.dart';
 import 'package:fitin_app/features/closet/data/wear_log_repository.dart';
 import 'package:fitin_app/features/closet/domain/closet_item.dart';
@@ -14,6 +15,7 @@ import 'package:fitin_app/features/home/application/home_providers.dart';
 import 'package:fitin_app/features/wishlist/application/wishlist_providers.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository_provider.dart';
+import 'package:fitin_app/features/wishlist/data/wishlist_seed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -56,9 +58,11 @@ Future<ProviderContainer> _container({ClosetRepository? repository}) async {
   final container = ProviderContainer(
     overrides: [
       closetRepositoryProvider.overrideWithValue(
-        repository ?? MemoryClosetRepository(),
+        repository ?? MemoryClosetRepository(seedCloset()),
       ),
-      wishlistRepositoryProvider.overrideWithValue(MemoryWishlistRepository()),
+      wishlistRepositoryProvider.overrideWithValue(
+        MemoryWishlistRepository(seedWishlist()),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -82,9 +86,11 @@ Future<void> pumpCloset(
     ProviderScope(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
-        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        closetRepositoryProvider.overrideWithValue(
+          MemoryClosetRepository(seedCloset()),
+        ),
         wishlistRepositoryProvider.overrideWithValue(
-          MemoryWishlistRepository(),
+          MemoryWishlistRepository(seedWishlist()),
         ),
         wearLogRepositoryProvider.overrideWithValue(MemoryWearLogRepository()),
         photoPickerProvider.overrideWithValue(_FakePhotoPicker()),
@@ -220,12 +226,12 @@ void main() {
   });
 
   group('penyimpanan lokal', () {
-    test('seed ditulis sekali, lalu item user yang dimuat lagi', () async {
-      final repository = MemoryClosetRepository();
+    test('item user bertahan setelah app dibuka lagi', () async {
+      final repository = MemoryClosetRepository(seedCloset());
 
       final first = await _container(repository: repository);
       expect(first.read(closetItemsProvider), hasLength(42));
-      expect(repository.saveCount, 1, reason: 'seed hanya disimpan sekali');
+      expect(repository.saveCount, 0, reason: 'tidak ada seed yang ditulis');
 
       first.read(closetProvider.notifier).remove('itm-01');
       await Future<void>.delayed(Duration.zero);
@@ -236,11 +242,11 @@ void main() {
       expect(items, hasLength(41));
       expect(items.any((item) => item.id == 'itm-01'), isFalse);
       expect(second.read(closetStatsProvider).total, 41);
-      expect(repository.saveCount, 2);
+      expect(repository.saveCount, 1);
     });
 
     test('item baru dari kamera bertahan setelah dimuat ulang', () async {
-      final repository = MemoryClosetRepository();
+      final repository = MemoryClosetRepository(seedCloset());
       final first = await _container(repository: repository);
 
       final photo = 'C:/photos/lemari/silk-scarf.jpg';
@@ -273,6 +279,16 @@ void main() {
 
     test('closet yang dikosongkan tidak diisi ulang dengan seed', () async {
       final repository = MemoryClosetRepository(const []);
+
+      final container = await _container(repository: repository);
+
+      expect(container.read(closetItemsProvider), isEmpty);
+      expect(container.read(closetStatsProvider).total, 0);
+      expect(repository.saveCount, 0);
+    });
+
+    test('perangkat baru mulai kosong tanpa menulis data contoh', () async {
+      final repository = MemoryClosetRepository();
 
       final container = await _container(repository: repository);
 
@@ -637,6 +653,13 @@ void main() {
 
       expect(find.text('Your closet is still empty'), findsOneWidget);
       expect(find.text('Add your first piece'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-empty-carousel')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home-empty-checklist')),
+        findsOneWidget,
+      );
+      expect(find.text('GETTING STARTED'), findsOneWidget);
+      expect(find.text('0 of 3 done'), findsOneWidget);
     });
   });
 }

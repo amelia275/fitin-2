@@ -223,6 +223,10 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<AuthSession?> load() async {
+    // Token ada di shared_preferences, tapi field `_token` di client masih
+    // kosong saat aplikasi baru start. Tanpa ini sesi lama selalu dianggap
+    // signed-out dan Home diberi request tanpa header Authorization (401).
+    await _client.loadToken();
     if (!_client.hasToken) return null;
     try {
       final payload = await _client.get('/auth/me');

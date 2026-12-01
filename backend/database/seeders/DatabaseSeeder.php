@@ -11,6 +11,9 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $this->call(DemoSeeder::class);
+        // Hanya data referensi. Data lemari/wishlist sengaja kosong supaya
+        // pengguna baru benar-benar mulai dari nol. DemoSeeder tetap ada
+        // sebagai fixture eksplisit untuk test dan demo lokal.
+        $this->call(CategorySeeder::class);
     }
 }

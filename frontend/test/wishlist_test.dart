@@ -2,6 +2,7 @@ import 'package:fitin_app/app/app.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/closet/data/closet_repository_provider.dart';
+import 'package:fitin_app/features/closet/data/closet_seed.dart';
 import 'package:fitin_app/features/home/application/home_providers.dart';
 import 'package:fitin_app/features/wishlist/application/wishlist_providers.dart';
 import 'package:fitin_app/features/wishlist/data/wishlist_repository.dart';
@@ -26,7 +27,7 @@ Future<ProviderContainer> _container({WishlistRepository? repository}) async {
   final container = ProviderContainer(
     overrides: [
       wishlistRepositoryProvider.overrideWithValue(
-        repository ?? MemoryWishlistRepository(),
+        repository ?? MemoryWishlistRepository(seedWishlist()),
       ),
     ],
   );
@@ -43,6 +44,8 @@ Future<void> _usePhone(WidgetTester tester) async {
 
 Future<void> pumpWishlist(
   WidgetTester tester, {
+  ClosetRepository? closetRepository,
+  WishlistRepository? wishlistRepository,
   List<Override> overrides = const [],
 }) async {
   await _usePhone(tester);
@@ -50,9 +53,11 @@ Future<void> pumpWishlist(
     ProviderScope(
       overrides: [
         heroAutoAdvanceProvider.overrideWithValue(false),
-        closetRepositoryProvider.overrideWithValue(MemoryClosetRepository()),
+        closetRepositoryProvider.overrideWithValue(
+          closetRepository ?? MemoryClosetRepository(seedCloset()),
+        ),
         wishlistRepositoryProvider.overrideWithValue(
-          MemoryWishlistRepository(),
+          wishlistRepository ?? MemoryWishlistRepository(seedWishlist()),
         ),
         ...overrides,
       ],
@@ -98,39 +103,36 @@ void main() {
       expect(copy.projectedCostPerWear, 6000);
     });
 
-    test(
-      'seed ditulis sekali, keep dan hapus bertahan setelah dimuat ulang',
-      () async {
-        final repository = MemoryWishlistRepository();
-        final container = await _container(repository: repository);
+    test('keep dan hapus bertahan setelah dimuat ulang', () async {
+      final repository = MemoryWishlistRepository(seedWishlist());
+      final container = await _container(repository: repository);
 
-        expect(container.read(wishlistSavesProvider).length, 3);
-        expect(repository.saveCount, 1);
+      expect(container.read(wishlistSavesProvider).length, 3);
+      expect(repository.saveCount, 0);
 
-        container.read(wishlistProvider.notifier).keepAnyway('wsh-02');
-        final kept = container
+      container.read(wishlistProvider.notifier).keepAnyway('wsh-02');
+      final kept = container
+          .read(wishlistSavesProvider)
+          .firstWhere((s) => s.id == 'wsh-02');
+      expect(kept.keptAnyway, isTrue);
+
+      final reloaded = await _container(repository: repository);
+      expect(
+        reloaded
             .read(wishlistSavesProvider)
-            .firstWhere((s) => s.id == 'wsh-02');
-        expect(kept.keptAnyway, isTrue);
+            .firstWhere((s) => s.id == 'wsh-02')
+            .keptAnyway,
+        isTrue,
+      );
 
-        final reloaded = await _container(repository: repository);
-        expect(
-          reloaded
-              .read(wishlistSavesProvider)
-              .firstWhere((s) => s.id == 'wsh-02')
-              .keptAnyway,
-          isTrue,
-        );
-
-        reloaded.read(wishlistProvider.notifier).remove('wsh-01');
-        final again = await _container(repository: repository);
-        expect(again.read(wishlistSavesProvider).length, 2);
-        expect(
-          again.read(wishlistSavesProvider).any((s) => s.id == 'wsh-01'),
-          isFalse,
-        );
-      },
-    );
+      reloaded.read(wishlistProvider.notifier).remove('wsh-01');
+      final again = await _container(repository: repository);
+      expect(again.read(wishlistSavesProvider).length, 2);
+      expect(
+        again.read(wishlistSavesProvider).any((s) => s.id == 'wsh-01'),
+        isFalse,
+      );
+    });
   });
 
   group('layar 08', () {
@@ -295,6 +297,27 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('wishlist-empty-save')));
       await tester.pumpAndSettle();
       expect(find.text('Save something'), findsOneWidget);
+    });
+
+    testWidgets('perangkat baru melihat copy wishlist kosong yang ramah', (
+      tester,
+    ) async {
+      await pumpWishlist(
+        tester,
+        closetRepository: MemoryClosetRepository(const []),
+        wishlistRepository: MemoryWishlistRepository(),
+      );
+
+      expect(
+        find.text(
+          "Save a piece you're thinking about. FitIn will check it against your closet as you add pieces.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Checks get sharper as your closet grows.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('alur save item berhasil hingga disimpan', (tester) async {

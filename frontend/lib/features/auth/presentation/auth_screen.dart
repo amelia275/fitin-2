@@ -100,9 +100,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     // Tunggu build() selesai supaya update tidak ditimpa loading yang masih
     // berjalan saat auth dibuka pertama kali.
     final current = await ref.read(profileProvider.future);
+    // Pakai nama dari sesi (hasil /auth/login atau /auth/me), bukan fallback
+    // email yang dipakai saat field name kosong di form masuk.
+    final session = ref.read(authProvider).value;
     ref
         .read(profileProvider.notifier)
-        .setProfile(current.copyWith(name: name, email: email));
+        .setProfile(
+          current.copyWith(
+            name: session?.name ?? name,
+            email: session?.email ?? email,
+          ),
+        );
     if (!mounted) return;
     context.go('/home');
   }
@@ -181,70 +189,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       return;
     }
 
-    var email = 'ayu.prameswari@gmail.com';
-    if (provider == AuthProviderKind.apple) {
-      final hide = await showModalBottomSheet<bool>(
-        context: context,
-        useRootNavigator: true,
-        backgroundColor: Colors.transparent,
-        barrierColor: AppColors.scrim38,
-        builder: (sheetContext) {
-          final l = AppLocalizations.of(sheetContext);
-          return Container(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              12,
-              24,
-              22 + MediaQuery.paddingOf(sheetContext).bottom,
-            ),
-            decoration: const BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l.authAppleRelayTitle,
-                  style: AppType.sectionTitle.copyWith(
-                    fontSize: 16,
-                    color: AppColors.ink2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l.authAppleRelayBody,
-                  style: AppType.cardDetail.copyWith(
-                    fontSize: 11.5,
-                    color: AppColors.support1,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                PrimaryButton(
-                  key: const ValueKey('auth-apple-relay'),
-                  label: l.authHideEmail,
-                  onPressed: () => Navigator.of(sheetContext).pop(true),
-                ),
-                const SizedBox(height: 8),
-                PrimaryButton(
-                  key: const ValueKey('auth-apple-visible'),
-                  label: l.authContinue,
-                  background: AppColors.surface3,
-                  foreground: AppColors.ink4,
-                  onPressed: () => Navigator.of(sheetContext).pop(false),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-      if (hide == true) {
-        email = 'ayu.prameswari@privaterelay.appleid.com';
-      }
-    }
     if (!mounted) return;
-    _finish(email: email, name: 'Ayu Prameswari', provider: provider);
+    _finish(
+      email: 'ayu.prameswari@gmail.com',
+      name: 'Ayu Prameswari',
+      provider: provider,
+    );
   }
 
   @override
@@ -395,13 +345,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           label: l.authGoogle,
           onTap: () => _social(AuthProviderKind.google),
         ),
-        const SizedBox(height: 10),
-        _SocialButton(
-          key: const ValueKey('auth-apple'),
-          icon: const Icon(Icons.apple, size: 18, color: AppColors.ink1),
-          label: l.authApple,
-          onTap: () => _social(AuthProviderKind.apple),
-        ),
         const SizedBox(height: 28),
         Wrap(
           alignment: WrapAlignment.center,
@@ -435,7 +378,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           key: const ValueKey('auth-signup-name'),
           label: l.authName,
           controller: _name,
-          hint: 'Ayu Prameswari',
+          hint: l.authNameHint,
           error: _nameError,
         ),
         const SizedBox(height: 14),
@@ -586,18 +529,17 @@ class _SocialButton extends StatelessWidget {
             border: Border.all(color: AppColors.border2),
           ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(width: 24, child: icon),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  label,
-                  style: AppType.cardDetail.copyWith(
-                    fontSize: 13,
-                    height: 18 / 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ink2,
-                  ),
+              SizedBox(width: 24, child: Center(child: icon)),
+              const SizedBox(width: 10),
+              Text(
+                label,
+                style: AppType.cardDetail.copyWith(
+                  fontSize: 13,
+                  height: 18 / 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink2,
                 ),
               ),
             ],

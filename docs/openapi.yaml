@@ -55,7 +55,7 @@ paths:
   /profile:
     get:
       tags: [Profile]
-      summary: Profil + statistik 42/86/3
+      summary: Profil + statistik milik user (0 untuk akun baru)
       responses:
         '200': { description: Profil }
     patch:

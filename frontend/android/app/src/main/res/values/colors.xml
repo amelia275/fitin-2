@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warna latar splash native, disamakan dengan SplashScreen Flutter
+         (AppColors.warmStart/#FBF3E9) agar tidak ada kedipan putih. -->
+    <color name="splash_background">#FFFBF3E9</color>
+</resources>

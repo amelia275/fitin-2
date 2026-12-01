@@ -1,8 +1,8 @@
-/// Sesi masuk lokal.Placeholder sampai endpoint Sanctum / Google / Apple
-/// tersedia (PRD D3, R-1.1, R-1.8–R-1.11).
+/// Sesi masuk lokal. Placeholder sampai endpoint Sanctum / Google tersedia
+/// (PRD D3, R-1.1, R-1.8–R-1.11).
 library;
 
-enum AuthProviderKind { email, google, apple }
+enum AuthProviderKind { email, google }
 
 class AuthSession {
   const AuthSession({

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:fitin_app/app/welcome_gate.dart';
+
 import 'package:fitin_app/features/auth/application/auth_providers.dart';
 
 import 'package:fitin_app/features/auth/presentation/auth_screen.dart';
@@ -49,6 +51,7 @@ GoRouter createAppRouter({
             final path = state.matchedLocation;
             if (path == '/auth' ||
                 path == '/onboarding' ||
+                path == '/welcome' ||
                 path == '/auth/social/callback') {
               return null;
             }
@@ -139,6 +142,10 @@ GoRouter createAppRouter({
         builder: (context, state) => const NotificationSettingsScreen(),
       ),
       GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
+      GoRoute(
+        path: '/welcome',
+        builder: (context, state) => const WelcomeGate(),
+      ),
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),

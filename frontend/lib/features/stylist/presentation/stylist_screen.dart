@@ -160,14 +160,18 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
               l.stylistQuestion,
               style: AppType.title.copyWith(color: AppColors.ink2),
             ),
-            const SizedBox(height: 6),
-            Text(
-              l.stylistSupport(stats.ready),
-              style: AppType.support.copyWith(color: AppColors.support1),
-            ),
+            if (stats.total > 0) ...[
+              const SizedBox(height: 6),
+              Text(
+                l.stylistSupport(stats.ready),
+                style: AppType.support.copyWith(color: AppColors.support1),
+              ),
+            ],
             const SizedBox(height: 18),
 
-            if (stats.ready < 3) ...[
+            if (stats.total == 0) ...[
+              const _EmptyCloset(),
+            ] else if (stats.ready < 3) ...[
               _NotEnough(missing: 3 - stats.ready),
             ] else ...[
               // AI message
@@ -543,6 +547,64 @@ class _BriefCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Lemari benar-benar kosong: ini bukan "cuci dulu", tapi "belum punya item".
+class _EmptyCloset extends StatelessWidget {
+  const _EmptyCloset();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+
+    return AppCard(
+      gradient: freshCardGradient,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.accent4,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.checkroom_outlined,
+              size: 26,
+              color: AppColors.accent1,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            l.closetEmptyTitle,
+            style: AppType.sectionTitle.copyWith(
+              fontSize: 16,
+              height: 22 / 16,
+              color: AppColors.ink2,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l.closetEmptyBody,
+            style: AppType.cardDetail.copyWith(
+              fontSize: 11.5,
+              height: 17 / 11.5,
+              color: AppColors.support1,
+            ),
+          ),
+          const SizedBox(height: 20),
+          PrimaryButton(
+            key: const ValueKey('stylist-empty-closet'),
+            label: l.closetEmptyCta,
+            onPressed: () => context.push('/closet/add'),
+          ),
+        ],
       ),
     );
   }

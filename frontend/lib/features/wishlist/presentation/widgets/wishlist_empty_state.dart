@@ -41,7 +41,9 @@ class WishlistEmptyState extends StatelessWidget {
           child: SizedBox(
             width: 280,
             child: Text(
-              l.wishlistEmptyBody(pieceCount),
+              pieceCount == 0
+                  ? l.wishlistEmptyBodyFresh
+                  : l.wishlistEmptyBody(pieceCount),
               textAlign: TextAlign.center,
               style: AppType.cardDetail.copyWith(
                 fontSize: 11.5,
@@ -86,7 +88,7 @@ class WishlistEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          l.wishlistNote(pieceCount),
+          pieceCount == 0 ? l.wishlistNoteFresh : l.wishlistNote(pieceCount),
           style: AppType.cardDetail.copyWith(
             fontSize: 10,
             height: 14 / 10,
