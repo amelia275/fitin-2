@@ -616,6 +616,9 @@ class _StylistSessionScreenState extends ConsumerState<StylistSessionScreen> {
   }
 
   String _reasonText(AppLocalizations l, StylistReason reason) {
+    final ready = reason.readyText;
+    if (ready != null && ready.isNotEmpty) return ready;
+
     final parts = reason.value.split('|');
     return switch (reason.kind) {
       StylistReasonKind.breathable => l.stylistReasonBreathable(reason.value),

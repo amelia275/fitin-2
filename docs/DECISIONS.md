@@ -32,8 +32,19 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Item | Keputusan |
 |---|---|
 | Nama | Field **Name** di create account dan sheet edit profile dipakai sebagai sapaan Home. Bug: alur masuk menimpa nama profil dengan bagian sebelum `@` dari email; sekarang `AuthScreen` mengambil nama dari sesi hasil `/auth/login`. Ditambah hint di kedua form supaya fungsinya jelas. Tidak ada field/username baru dan tidak ada migrasi. |
-| Welcome | Onboarding 3 slide di-upgrade: latar gradasi hangat, wordmark `fitin`, tombol Skip berbentuk pill, kartu foto radius 22 dengan shadow + badge `01 / 03`, aksen lingkaran, dan progress bar 3 segmen yang beranimasi. Copy, urutan slide, dan `ValueKey` lama tidak diubah. |
-| Uji | `test/splash_test.dart`, `auth_test.dart`, dan `preview_test.dart` tetap hijau; Flutter **92/92 lulus**, `dart analyze` bersih. Preview: `docs/preview/onboarding-01.png`. |
+| Welcome | Onboarding 3 slide di-upgrade jadi **full-bleed**: foto penuh layar, overlay gradasi gelap di bawah, wordmark + Skip pill di atas, judul besar dan progress bar di bawah. Foto baru (`welcome_closet.png`, `welcome_flatlay.png`, `welcome_lifestyle.png`) sudah dikirim user dan dipasang; `errorBuilder` ke hero image lama tetap dipertahankan sebagai jaring pengaman. Copy, urutan slide, dan `ValueKey` lama tidak diubah. |
+| Splash | Wordmark `fitin` tanpa globe/icon: huruf masuk bergantian dengan jeda 85 ms, blur 7px → tajam + geser 18px, lalu tagline dan progress bar. Durasi masuk 1,6 dtk, tahan 3 dtk. Preview: `docs/preview/splash.png`. |
+| Uji | `test/splash_test.dart`, `auth_test.dart`, dan `preview_test.dart` tetap hijau; Flutter **92/92 lulus**, `dart analyze` bersih. Preview: `docs/preview/onboarding-01.png`, `onboarding-02.png`, `onboarding-03.png`. |
+
+## Cek AI Stylist & upload foto (8 Des 2026)
+
+| Item | Keputusan |
+|---|---|
+| Simulasi | Akun baru dibuat, 4 item ditambahkan lewat `POST /closet`, lalu PNG dari `assets/images/` di-upload ke `POST /closet/{id}/photos` → 201 dan `photo_url` bertanda tangan muncul di `GET /closet`. `POST /stylist/compose` menghasilkan 4 look berisi 3–4 potong + 3 alasan; `POST /stylist/looks/{id}/wear` balas 200, mencatat 3 potong, dan Insights naik jadi 4 wears. |
+| Celah ketemu | `ApiActions.addItem` dulu hanya mengirim JSON item. Foto hasil kamera tersimpan lokal tapi tidak pernah di-upload, jadi `photo_url` di backend tetap null. Sekarang `addItem` mengirim multipart ke `/closet/{id}/photos` memakai id dari respons bila `asset` bukan `assets/`. |
+| Uji lanjutan di browser | Akun `stylist.demo@example.com` / `password123` dibuat dengan 4 item + foto dari `assets/images/`. Di UI, Stylist menampilkan “4 ready pieces”, tombol “Ask for a look” memanggil `/stylist/compose`, lalu layar look menampilkan `LOOK 01 OF 4`, skor 96%, alasan, dan foto item. |
+| Bug alasan | Backend mengirim kalimat siap tampil, tapi mapper memasukkannya ke template ARB sehingga teks dobel (“Breathable cotton for a humid Breathable cotton for a humid 28°C”). `StylistReason` kini punya `readyText`; bila ada, UI memakainya apa adanya. Test regresi di `test/stylist_test.dart`. |
+| Uji | Test regresi di `test/api_client_test.dart` dan `test/stylist_test.dart`; Flutter **94/94 lulus**, `dart analyze` bersih. Akun simulasi pertama sudah dihapus; akun demo Stylist sengaja dipertahankan untuk dicoba. |
 
 ## Mulai dari nol, tanpa data demo (1 Des 2026)
 

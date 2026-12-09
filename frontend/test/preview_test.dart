@@ -313,6 +313,16 @@ void main() {
       ],
     );
     await shoot(tester, onboardingKey, 'onboarding-01');
+
+    await tester.tap(find.byKey(const ValueKey('onboard-next')));
+    await tester.pumpAndSettle();
+    await settle(tester);
+    await shoot(tester, onboardingKey, 'onboarding-02');
+
+    await tester.tap(find.byKey(const ValueKey('onboard-next')));
+    await tester.pumpAndSettle();
+    await settle(tester);
+    await shoot(tester, onboardingKey, 'onboarding-03');
   });
 
   testWidgets('preview part 8', (tester) async {

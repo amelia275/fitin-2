@@ -9,6 +9,7 @@ import 'package:fitin_app/core/network/api_client.dart';
 import 'package:fitin_app/core/network/api_repositories.dart';
 import 'package:fitin_app/core/network/auth_token_store.dart';
 import 'package:fitin_app/core/services/offline_cache.dart';
+import 'package:fitin_app/features/closet/domain/closet_item.dart';
 
 const _base = 'http://127.0.0.1:8000/api/v1';
 
@@ -100,5 +101,39 @@ void main() {
     // Request berikutnya tetap memakai token yang sudah dimuat.
     await client.get('/home');
     expect(authHeaders.last, 'Bearer token-dari-storage');
+  });
+
+  test('foto hasil kamera ikut di-upload setelah item dibuat', () async {
+    final paths = <String>[];
+    final client = _client(
+      MemoryAuthTokenStore(),
+      MockClient((request) async {
+        paths.add(request.url.path);
+        if (request.url.path == '/api/v1/closet') {
+          return _json({
+            'data': {'id': 99},
+          });
+        }
+        return _json({
+          'data': {'id': 99, 'photo_url': 'http://x'},
+        }, 201);
+      }),
+    );
+
+    await ApiActions(client).addItem(
+      ClosetItem(
+        id: 'local-1',
+        name: 'Shirt',
+        category: ClosetCategory.tops,
+        colorName: 'Ivory',
+        colorHex: 0xFFEFE6DA,
+        asset: 'C:/Users/LENOVO/fitin/frontend/assets/images/item_ivory_blouse.png',
+        status: ItemStatus.ready,
+        price: 100000,
+        addedAt: DateTime(2026, 12, 8),
+      ),
+    );
+
+    expect(paths, ['/api/v1/closet', '/api/v1/closet/99/photos']);
   });
 }

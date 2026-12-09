@@ -52,15 +52,26 @@ class ApiActions {
     return (data['url'] as String?) ?? '';
   }
 
-  Future<void> addItem(ClosetItem item) => _client.post('/closet', {
-    'name': item.name,
-    'category': item.category.name,
-    'brand': item.brand,
-    'price': item.price,
-    'color_hex': _hex(item.colorHex),
-    'color_name': item.colorName,
-    'status': _status(item.status),
-  });
+  Future<void> addItem(ClosetItem item) async {
+    final payload = await _client.post('/closet', {
+      'name': item.name,
+      'category': item.category.name,
+      'brand': item.brand,
+      'price': item.price,
+      'color_hex': _hex(item.colorHex),
+      'color_name': item.colorName,
+      'status': _status(item.status),
+    });
+
+    // Foto hasil kamera ada di perangkat, bukan di server. Tanpa upload ini
+    // item masuk Closet tapi photo_url tetap null di perangkat lain.
+    if (item.photoIsFile) {
+      final id = _data(payload)['id']?.toString();
+      if (id != null && id.isNotEmpty) {
+        await _client.upload('/closet/$id/photos', 'photo', item.asset);
+      }
+    }
+  }
 
   Future<void> updateItem(ClosetItem item) =>
       _client.patch('/closet/${item.id}', {

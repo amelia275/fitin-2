@@ -5,10 +5,18 @@ import 'package:fitin_app/features/closet/domain/closet_item.dart';
 enum StylistReasonKind { breathable, palette, occasion }
 
 class StylistReason {
-  const StylistReason({required this.kind, required this.value});
+  const StylistReason({
+    required this.kind,
+    required this.value,
+    this.readyText,
+  });
 
   final StylistReasonKind kind;
   final String value;
+
+  /// Teks siap tampil dari server. Bila ada, UI memakainya apa adanya dan
+  /// tidak merakit ulang dari template ARB (menghindari pengulangan copy).
+  final String? readyText;
 }
 
 /// Satu look hasil compositing (PRD R-5.5 & §8.4).

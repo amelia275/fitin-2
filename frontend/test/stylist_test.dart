@@ -1,4 +1,5 @@
 import 'package:fitin_app/app/app.dart';
+import 'package:fitin_app/core/network/api_mappers.dart';
 import 'package:fitin_app/features/closet/application/closet_providers.dart';
 import 'package:fitin_app/features/closet/application/wear_log_providers.dart';
 import 'package:fitin_app/features/closet/data/closet_repository.dart';
@@ -67,6 +68,23 @@ Future<void> pumpStylist(
 void main() {
   setUp(mockConnectivityChannels);
   group('engine stylist', () {
+    test('alasan dari server dipakai apa adanya tanpa dirakit ulang', () {
+      final look = stylistLookFromApi({
+        'id': 1,
+        'position': 1,
+        'title': 'Look',
+        'context': 'Campus',
+        'match_score': 96,
+        'reasons': ['Breathable cotton for a humid 28°C'],
+        'items': [],
+      });
+
+      expect(
+        look.reasons.single.readyText,
+        'Breathable cotton for a humid 28°C',
+      );
+    });
+
     test('menghasilkan 4 look dari item ready dengan skor wajar', () {
       final items = seedCloset();
       final looks = const StylistEngine().compose(
