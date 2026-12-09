@@ -36,6 +36,19 @@ Catatan keputusan yang mengikat implementasi. Format: tanggal, keputusan, alasan
 | Splash | Wordmark `fitin` tanpa globe/icon: huruf masuk bergantian dengan jeda 85 ms, blur 7px → tajam + geser 18px, lalu tagline dan progress bar. Durasi masuk 1,6 dtk, tahan 3 dtk. Preview: `docs/preview/splash.png`. |
 | Uji | `test/splash_test.dart`, `auth_test.dart`, dan `preview_test.dart` tetap hijau; Flutter **92/92 lulus**, `dart analyze` bersih. Preview: `docs/preview/onboarding-01.png`, `onboarding-02.png`, `onboarding-03.png`. |
 
+## AI Stylist pakai LLM, try-on menyusul (9 Des 2026)
+
+| Item | Keputusan |
+|---|---|
+| Arah | Sesuai pilihan user: LLM dulu, virtual try-on menyusul. Engine rule-based dipertahankan sebagai fallback, bukan dihapus. |
+| Backend | `StylistLlmService` memanggil Gemini `generateContent` dengan prompt JSON terstruktur. Kandidat dibatasi hanya item `ready` milik user; model tidak boleh mengarang id. Respons divalidasi (maks 4 look, minimal 2 potong, role unik) lalu dipetakan ke struktur `StylistEngine` supaya controller, penyimpanan, dan Flutter tidak berubah. |
+| Konfigurasi | `config/stylist.php` + env `STYLIST_LLM_ENABLED`, `STYLIST_LLM_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`. Default `false` → tetap rule-based. Kredensial belum diisi user, jadi aplikasi lokal masih memakai aturan. |
+| Fallback | Enable tapi key kosong, request gagal/timeout, atau JSON invalid → kembali ke rule-based. `look_sets.engine` mencatat `llm_gemini` atau `rule_based`. Tidak ada biaya api saat mode default. |
+| Model | `gemini-2.0-flash` sudah dihapus Google (404) dan `gemini-flash-latest` bisa timeout karena mode thinking. Default dipakai `gemini-3.5-flash-lite` (respons ±1,5 dtk), timeout dinaikkan ke 60 dtk, dan `maxOutputTokens` 2048. |
+| Verifikasi live | Setelah user mengisi kunci di `.env`, `POST /stylist/compose` menghasilkan 4 look dengan judul/alasan dari LLM (mis. “Minimal Campus Chic”, 95%) dan `look_sets.engine = llm_gemini`. Sebelum perbaikan model, dua percobaan jatuh ke `rule_based` (404 lalu timeout). |
+| Test | `StylistLlmTest`: respons Gemini valid menghasilkan look dari id item user + engine `llm_gemini`; respons invalid jatuh ke `rule_based`. `TestCase` memaksa LLM mati supaya test lama deterministik walau `.env` lokal aktif. Backend **59/59 lulus** (276 assertions), Pint bersih. Flutter tetap 94/94. |
+| Try-on | Belum diimplementasi. Butuh upload selfie, provider berbayar/GPU, consent privasi, dan penyimpanan privat + signed URL. Akan dikerjakan setelah LLM aktif dengan kredensial nyata. |
+
 ## Cek AI Stylist & upload foto (8 Des 2026)
 
 | Item | Keputusan |

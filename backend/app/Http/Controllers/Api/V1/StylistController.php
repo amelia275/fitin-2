@@ -15,6 +15,7 @@ use App\Models\Wear;
 use App\Services\AppCacheService;
 use App\Services\MediaUrlService;
 use App\Services\StylistEngine;
+use App\Services\StylistLlmService;
 use App\Services\WashStatusService;
 use App\Services\WeatherProvider;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,7 @@ class StylistController extends Controller
     public function compose(
         ComposeLookRequest $request,
         StylistEngine $engine,
+        StylistLlmService $llm,
         WeatherProvider $weather,
         MediaUrlService $media,
     ): JsonResponse {
@@ -38,14 +40,12 @@ class StylistController extends Controller
         $brief = $request->string('brief')->toString();
         $mood = $request->string('mood')->toString() ?: 'minimal';
 
-        $looks = $engine->compose(
-            Item::where('user_id', $request->user()->id)->get(),
-            $brief,
-            $mood,
-            $weatherData,
-        );
+        $items = Item::where('user_id', $request->user()->id)->get();
+        $looks = $llm->compose($items, $brief, $mood, $weatherData)
+            ?? $engine->compose($items, $brief, $mood, $weatherData);
+        $engineName = $llm->used ? 'llm_'.config('stylist.llm.provider', 'gemini') : 'rule_based';
 
-        $payload = DB::transaction(function () use ($looks, $request, $brief, $mood, $weatherData, $media): array {
+        $payload = DB::transaction(function () use ($looks, $request, $brief, $mood, $weatherData, $media, $engineName): array {
             $set = LookSet::create([
                 'user_id' => $request->user()->id,
                 'brief' => $brief,
@@ -53,7 +53,7 @@ class StylistController extends Controller
                 'weather_temp' => $weatherData['temp'],
                 'weather_desc' => $weatherData['desc'],
                 'status' => LookSetStatus::Suggested,
-                'engine' => 'rule_based',
+                'engine' => $engineName,
                 'generated_at' => now(),
             ]);
 
